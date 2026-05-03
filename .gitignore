@@ -1,0 +1,15 @@
+# Local
+.DS_Store
+logs/
+*.log
+url.sh
+Get\ My\ URL.command
+server.py
+
+# Cloudflare
+.wrangler/
+node_modules/
+
+# Secrets — never commit these
+.env
+.env.local

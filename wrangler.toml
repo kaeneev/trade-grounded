@@ -1,0 +1,26 @@
+name = "trading-dashboard"
+compatibility_date = "2024-01-01"
+
+# ── Pages (frontend) ─────────────────────────────────────────────────────────
+# Deployed via: npx wrangler pages deploy public/
+# Or connected to GitHub via Cloudflare dashboard
+
+# ── Workers (backend API) ────────────────────────────────────────────────────
+# Deployed via: npx wrangler deploy
+[build]
+command = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trading-dashboard-db"
+database_id   = "REPLACE_AFTER_CREATION"   # filled in after: wrangler d1 create trading-dashboard-db
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "trading-dashboard-storage"   # created via: wrangler r2 bucket create trading-dashboard-storage
+
+[vars]
+ENVIRONMENT = "production"
+# Secrets (never put real values here — use: wrangler secret put JWT_SECRET)
+# JWT_SECRET   = ""
+# STRIPE_KEY   = ""
