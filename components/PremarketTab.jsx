@@ -219,13 +219,19 @@ function parseNotionCSV(text) {
     if (!isTicker(symbol)) continue;
 
     // Parse date: "September 2, 2025" or "2026-04-29"
+    // Use local date components to avoid UTC midnight timezone shift
     let date = '';
     const raw = row['Date'] || row['date'] || '';
     if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
       date = raw.slice(0, 10);
     } else if (raw) {
       const d = new Date(raw);
-      if (!isNaN(d)) date = d.toISOString().slice(0, 10);
+      if (!isNaN(d)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        date = `${y}-${m}-${day}`;
+      }
     }
     if (!date) continue;
 
@@ -421,7 +427,7 @@ function PremarketTab({ trades }) {
               <div key={date} onClick={() => setSelectedDate(isSelected ? null : date)}
                 style={{
                   background: isSelected ? C.surface2 : C.bg,
-                  cursor:'pointer', overflow:'hidden', padding:'10px 12px',
+                  cursor:'pointer', padding:'10px 12px',
                   display:'flex', flexDirection:'column', gap:4,
                   outline: isSelected ? '2px solid #5ABCCC' : isToday ? `2px solid ${C.muted}` : 'none',
                   outlineOffset:-2, transition:'background 0.1s',
@@ -436,7 +442,7 @@ function PremarketTab({ trades }) {
                     {parseInt(date.slice(-2))}
                   </span>
                   {dTrades.length > 0 && (
-                    <span style={{ fontSize:12, fontWeight:800, letterSpacing:'-0.01em',
+                    <span style={{ fontSize:16, fontWeight:800, letterSpacing:'-0.02em',
                       color: dayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
                       {dayPnl>=0?'+':''}${Math.round(dayPnl)}
                     </span>
