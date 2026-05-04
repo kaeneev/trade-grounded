@@ -275,27 +275,26 @@ function PremarketTab({ trades }) {
   const updatePrep = (key, field, val) => savePreps({ ...preps, [key]: { ...preps[key], [field]: val } });
   const deletePrep = (key) => { const next = { ...preps }; delete next[key]; savePreps(next); };
 
-  const handleImportCSV = (e) => {
+  const handleImportCSV = (e, replaceAll = false) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
       const rows = parseNotionCSV(ev.target.result);
       let added = 0, skipped = 0;
-      const next = { ...preps };
+      const next = replaceAll ? {} : { ...preps };
       rows.forEach(prep => {
         const key = `${prep.date}|${prep.symbol}`;
-        if (next[key]) { skipped++; return; }
+        if (!replaceAll && next[key]) { skipped++; return; }
         next[key] = prep;
         added++;
       });
       savePreps(next);
-      setImportResult({ added, skipped });
+      setImportResult({ added, skipped, replaced: replaceAll });
       e.target.value = '';
-      // Navigate to first imported month if any
       if (added > 0) {
-        const firstDate = rows.find(r => !preps[`${r.date}|${r.symbol}`]);
-        if (firstDate) setViewDate(new Date(firstDate.date + 'T12:00:00'));
+        const first = rows[0];
+        if (first) setViewDate(new Date(first.date + 'T12:00:00'));
       }
     };
     reader.readAsText(file);
@@ -362,17 +361,25 @@ function PremarketTab({ trades }) {
           <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             {importResult && (
               <span style={{ fontSize:11, color:C.muted }}>
-                Imported <strong style={{ color:'rgb(80,200,130)' }}>{importResult.added}</strong> preps
-                {importResult.skipped > 0 && <span>, {importResult.skipped} skipped (duplicates)</span>}
+                {importResult.replaced ? 'Replaced with ' : 'Imported '}
+                <strong style={{ color:'rgb(80,200,130)' }}>{importResult.added}</strong> preps
+                {importResult.skipped > 0 && `, ${importResult.skipped} skipped`}
               </span>
             )}
-            <span style={{ fontSize:11, color:C.muted }}>Click a day to add or view preps</span>
-            <input ref={importInputRef} type="file" accept=".csv" style={{ display:'none' }} onChange={handleImportCSV} />
-            <button onClick={() => { setImportResult(null); importInputRef.current.click(); }}
+            <input ref={importInputRef} type="file" accept=".csv" style={{ display:'none' }}
+              onChange={e => handleImportCSV(e, importInputRef._replace)} />
+            <button onClick={() => { importInputRef._replace = false; setImportResult(null); importInputRef.current.click(); }}
               style={{ background:'none', border:`1px solid ${C.border}`, color:C.muted,
                 fontSize:11, fontWeight:600, padding:'4px 12px', borderRadius:3,
                 cursor:'pointer', fontFamily:'Barlow', flexShrink:0 }}>
-              ↑ Import Notion CSV
+              ↑ Import CSV
+            </button>
+            <button onClick={() => { importInputRef._replace = true; setImportResult(null); importInputRef.current.click(); }}
+              style={{ background:'none', border:`1px solid ${C.border}`, color:'rgb(235,100,80)',
+                fontSize:11, fontWeight:600, padding:'4px 12px', borderRadius:3,
+                cursor:'pointer', fontFamily:'Barlow', flexShrink:0 }}
+              title="Clear all existing preps and replace with CSV">
+              ↺ Replace all
             </button>
           </div>
         </div>
@@ -403,19 +410,21 @@ function PremarketTab({ trades }) {
             return (
               <div key={date} onClick={() => setSelectedDate(isSelected ? null : date)}
                 style={{
-                  background: isSelected ? C.surface2 : isWeekend ? `rgba(0,0,0,0.15)` : C.surface,
+                  background: isSelected ? C.surface2 : C.bg,
                   cursor:'pointer', overflow:'hidden', padding:'5px 6px',
                   display:'flex', flexDirection:'column', gap:2,
                   outline: isSelected ? '2px solid #5ABCCC' : isToday ? `2px solid ${C.muted}` : 'none',
                   outlineOffset:-2, transition:'background 0.1s',
                 }}
-                onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = C.surface2; }}
-                onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = isWeekend ? 'rgba(0,0,0,0.15)' : C.surface; }}>
+                onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = C.surface; }}
+                onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = isSelected ? C.surface2 : C.bg; }}>
 
                 {/* Date + P&L chip */}
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:2 }}>
                   <span style={{ fontSize:11, fontWeight: isToday?800:500,
-                    color: isToday?'#5ABCCC':C.muted }}>{parseInt(date.slice(-2))}</span>
+                    color: isToday?'#5ABCCC': isWeekend ? C.dim : C.muted }}>
+                    {parseInt(date.slice(-2))}
+                  </span>
                   {dTrades.length > 0 && (
                     <span style={{ fontSize:9, fontWeight:700, borderRadius:2, padding:'1px 4px',
                       color: dayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)',
@@ -425,17 +434,19 @@ function PremarketTab({ trades }) {
                   )}
                 </div>
 
-                {/* Ticker cards */}
+                {/* Ticker mini cards */}
                 {dPreps.slice(0, 5).map(prep => {
                   const sc = SENT_STYLE[prep.sentiment] || SENT_STYLE['Neutral'];
                   const traded = dTrades.some(t => t.symbol === prep.symbol);
                   return (
                     <div key={prep.symbol} style={{
                       background:sc.bg, border:`1px solid ${sc.border}`,
-                      borderRadius:2, padding:'2px 5px',
-                      display:'flex', alignItems:'center', gap:3, minWidth:0 }}>
+                      borderRadius:2, padding:'2px 4px',
+                      display:'flex', alignItems:'center', gap:4, minWidth:0 }}>
+                      <window.TickerLogo symbol={prep.symbol} size={12} />
                       <span style={{ fontSize:10, fontWeight:700, color:sc.text,
-                        overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1 }}>{prep.symbol}</span>
+                        overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1,
+                        lineHeight:1.2 }}>{prep.symbol}</span>
                       {traded && <span style={{ fontSize:8, color:'#5ABCCC', flexShrink:0 }}>✓</span>}
                     </div>
                   );
