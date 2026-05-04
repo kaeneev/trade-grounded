@@ -167,37 +167,58 @@ function PrepCard({ prep, tradedTrades, C, onChange, onDelete }) {
 
 // ── Notion CSV parser ─────────────────────────────────────────────────────────
 function parseNotionCSV(text) {
-  const lines = text.trim().split('\n');
+  // Normalise line endings
+  const lines = text.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
   if (lines.length < 2) return [];
 
-  // Parse header, handling quoted commas
+  // RFC-4180 CSV row parser (handles quoted fields with embedded commas/newlines)
   const parseRow = (line) => {
     const cols = [];
     let cur = '', inQuote = false;
     for (let i = 0; i < line.length; i++) {
       const ch = line[i];
-      if (ch === '"') { inQuote = !inQuote; }
-      else if (ch === ',' && !inQuote) { cols.push(cur.trim()); cur = ''; }
-      else { cur += ch; }
+      if (ch === '"') {
+        if (inQuote && line[i+1] === '"') { cur += '"'; i++; } // escaped quote
+        else { inQuote = !inQuote; }
+      } else if (ch === ',' && !inQuote) {
+        cols.push(cur); cur = '';
+      } else {
+        cur += ch;
+      }
     }
-    cols.push(cur.trim());
+    cols.push(cur);
     return cols;
   };
 
-  const headers = parseRow(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+  const headers = parseRow(lines[0]).map(h => h.trim());
   const results = [];
+
+  // Non-ticker page names to skip
+  const SKIP = /review|analysis|monthly|weekly|pre-market|post-market|gameplan/i;
+
+  // Extract ticker: "SPY | ES" → "SPY", "QQQ | NQ" → "QQQ"
+  const extractTicker = (name) => {
+    const raw = name.split('|')[0].trim();         // take part before "|"
+    const tok = raw.split(/\s+/)[0].toUpperCase(); // first word
+    return tok;
+  };
+
+  // Only accept 2–6 uppercase letter tickers
+  const isTicker = (s) => /^[A-Z]{1,6}$/.test(s);
 
   for (let i = 1; i < lines.length; i++) {
     if (!lines[i].trim()) continue;
-    const vals = parseRow(lines[i]).map(v => v.replace(/^"|"$/g, '').trim());
+    const vals = parseRow(lines[i]);
     const row = {};
-    headers.forEach((h, idx) => { row[h] = vals[idx] || ''; });
+    headers.forEach((h, idx) => { row[h] = (vals[idx] || '').trim(); });
 
-    // Map Notion columns → prep fields
-    const symbol = (row['Name'] || row['name'] || '').trim().toUpperCase();
-    if (!symbol) continue;
+    const rawName = row['Name'] || row['name'] || '';
+    if (!rawName || SKIP.test(rawName)) continue;
 
-    // Parse Notion date: "April 29, 2026" or "2026-04-29"
+    const symbol = extractTicker(rawName);
+    if (!isTicker(symbol)) continue;
+
+    // Parse date: "September 2, 2025" or "2026-04-29"
     let date = '';
     const raw = row['Date'] || row['date'] || '';
     if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
