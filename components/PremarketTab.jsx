@@ -267,6 +267,12 @@ function PremarketTab({ trades }) {
     localStorage.setItem('premarket_view_date', viewDate.toISOString());
   }, [viewDate]);
 
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') setSelectedDate(null); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   const savePreps = (next) => {
     setPreps(next);
     localStorage.setItem('premarket_preps', JSON.stringify(next));
@@ -461,66 +467,72 @@ function PremarketTab({ trades }) {
         </div>
       </div>
 
-      {/* ── DAY PANEL ────────────────────────────────────────────────────── */}
+      {/* ── DAY MODAL ────────────────────────────────────────────────────── */}
       {selectedDate && (
-        <div style={{ width:420, flexShrink:0, borderLeft:`1px solid ${C.border}`,
-          background:C.surface, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+        <div onClick={e => { if (e.target === e.currentTarget) setSelectedDate(null); }}
+          style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.72)', zIndex:800,
+            display:'flex', alignItems:'center', justifyContent:'center', padding:24 }}>
 
-          {/* Panel header */}
-          <div style={{ padding:'12px 16px', borderBottom:`1px solid ${C.border}`,
-            flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-            <div>
-              <div style={{ fontSize:14, fontWeight:800, color:C.text }}>
-                {new Date(selectedDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
-              </div>
-              {selectedTrades.length > 0 && (
-                <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>
-                  {selectedTrades.length} trade{selectedTrades.length>1?'s':''} ·
-                  <span style={{ fontWeight:700, marginLeft:4,
-                    color: selectedDayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
-                    {selectedDayPnl>=0?'+':''}${selectedDayPnl.toFixed(0)}
+          <div style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:6,
+            width:'100%', maxWidth:680, maxHeight:'88vh', display:'flex', flexDirection:'column',
+            overflow:'hidden', boxShadow:'0 12px 48px rgba(0,0,0,0.6)' }}>
+
+            {/* Modal header */}
+            <div style={{ padding:'16px 20px', borderBottom:`1px solid ${C.border}`,
+              flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+              <div style={{ display:'flex', alignItems:'center', gap:16 }}>
+                <span style={{ fontSize:16, fontWeight:800, color:C.text }}>
+                  {new Date(selectedDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+                </span>
+                {selectedTrades.length > 0 && (
+                  <span style={{ fontSize:12, color:C.muted }}>
+                    {selectedTrades.length} trade{selectedTrades.length>1?'s':''} ·
+                    <strong style={{ marginLeft:4,
+                      color: selectedDayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
+                      {selectedDayPnl>=0?'+':''}${selectedDayPnl.toFixed(0)}
+                    </strong>
                   </span>
+                )}
+              </div>
+              <button onClick={() => setSelectedDate(null)}
+                style={{ background:'none', border:'none', color:C.muted, fontSize:20,
+                  cursor:'pointer', padding:'2px 8px', lineHeight:1, borderRadius:2 }}>✕</button>
+            </div>
+
+            {/* Add ticker row */}
+            <div style={{ padding:'12px 20px', borderBottom:`1px solid ${C.border}`,
+              flexShrink:0, display:'flex', gap:8 }}>
+              <input value={newTicker} onChange={e => setNewTicker(e.target.value.toUpperCase())}
+                onKeyDown={e => e.key==='Enter' && addTicker()}
+                placeholder="Add ticker (e.g. TSLA)" maxLength={8}
+                style={{ flex:1, background:C.surface2, border:`1px solid ${C.border}`,
+                  borderRadius:3, color:C.text, padding:'7px 12px', fontSize:13, outline:'none',
+                  fontFamily:'Barlow', textTransform:'uppercase' }} />
+              <button onClick={addTicker}
+                style={{ background:'#5ABCCC', border:'none', color:C.surface, padding:'7px 20px',
+                  borderRadius:3, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'Barlow' }}>
+                + Add
+              </button>
+            </div>
+
+            {/* Prep list */}
+            <div style={{ flex:1, overflowY:'auto' }}>
+              {selectedPreps.length === 0 ? (
+                <div style={{ padding:40, textAlign:'center', color:C.dim, fontSize:13, lineHeight:2 }}>
+                  No preps for this day yet.<br />Add a ticker above to get started.
                 </div>
+              ) : (
+                selectedPreps.map(prep => {
+                  const key = `${prep.date}|${prep.symbol}`;
+                  const tradedTrades = selectedTrades.filter(t => t.symbol === prep.symbol);
+                  return (
+                    <PrepCard key={key} prep={prep} tradedTrades={tradedTrades} C={C}
+                      onChange={(field, val) => updatePrep(key, field, val)}
+                      onDelete={() => deletePrep(key)} />
+                  );
+                })
               )}
             </div>
-            <button onClick={() => setSelectedDate(null)}
-              style={{ background:'none', border:'none', color:C.muted, fontSize:18,
-                cursor:'pointer', padding:'2px 6px', lineHeight:1 }}>✕</button>
-          </div>
-
-          {/* Add ticker row */}
-          <div style={{ padding:'10px 16px', borderBottom:`1px solid ${C.border}`,
-            flexShrink:0, display:'flex', gap:8 }}>
-            <input value={newTicker} onChange={e => setNewTicker(e.target.value.toUpperCase())}
-              onKeyDown={e => e.key==='Enter' && addTicker()}
-              placeholder="Add ticker (e.g. TSLA)" maxLength={8}
-              style={{ flex:1, background:C.surface2, border:`1px solid ${C.border}`,
-                borderRadius:3, color:C.text, padding:'6px 10px', fontSize:12, outline:'none',
-                fontFamily:'Barlow', textTransform:'uppercase' }} />
-            <button onClick={addTicker}
-              style={{ background:'#5ABCCC', border:'none', color:C.surface, padding:'6px 16px',
-                borderRadius:3, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'Barlow' }}>
-              + Add
-            </button>
-          </div>
-
-          {/* Prep list */}
-          <div style={{ flex:1, overflowY:'auto' }}>
-            {selectedPreps.length === 0 ? (
-              <div style={{ padding:32, textAlign:'center', color:C.dim, fontSize:12, lineHeight:1.8 }}>
-                No preps for this day yet.<br />Add a ticker above to get started.
-              </div>
-            ) : (
-              selectedPreps.map(prep => {
-                const key = `${prep.date}|${prep.symbol}`;
-                const tradedTrades = selectedTrades.filter(t => t.symbol === prep.symbol);
-                return (
-                  <PrepCard key={key} prep={prep} tradedTrades={tradedTrades} C={C}
-                    onChange={(field, val) => updatePrep(key, field, val)}
-                    onDelete={() => deletePrep(key)} />
-                );
-              })
-            )}
           </div>
         </div>
       )}
