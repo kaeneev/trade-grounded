@@ -165,14 +165,74 @@ function PrepCard({ prep, tradedTrades, C, onChange, onDelete }) {
   );
 }
 
+// ── Notion CSV parser ─────────────────────────────────────────────────────────
+function parseNotionCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+
+  // Parse header, handling quoted commas
+  const parseRow = (line) => {
+    const cols = [];
+    let cur = '', inQuote = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuote = !inQuote; }
+      else if (ch === ',' && !inQuote) { cols.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    cols.push(cur.trim());
+    return cols;
+  };
+
+  const headers = parseRow(lines[0]).map(h => h.replace(/^"|"$/g, '').trim());
+  const results = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const vals = parseRow(lines[i]).map(v => v.replace(/^"|"$/g, '').trim());
+    const row = {};
+    headers.forEach((h, idx) => { row[h] = vals[idx] || ''; });
+
+    // Map Notion columns → prep fields
+    const symbol = (row['Name'] || row['name'] || '').trim().toUpperCase();
+    if (!symbol) continue;
+
+    // Parse Notion date: "April 29, 2026" or "2026-04-29"
+    let date = '';
+    const raw = row['Date'] || row['date'] || '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+      date = raw.slice(0, 10);
+    } else if (raw) {
+      const d = new Date(raw);
+      if (!isNaN(d)) date = d.toISOString().slice(0, 10);
+    }
+    if (!date) continue;
+
+    results.push({
+      date,
+      symbol,
+      structure1D:  row['1D Structure']  || '',
+      structure1H:  row['1H Structure']  || '',
+      structure15m: row['15m Structure'] || '',
+      sentiment:    row['Sentiment']     || '',
+      avgStopLoss:  row['Avg Stop Loss'] || '',
+      avgContracts: row['Avg No. of Cons'] || row['Avg No. of Contracts'] || '',
+      gameplan:     row['Gameplan']      || '',
+    });
+  }
+  return results;
+}
+
 // ── Main Premarket Tab ────────────────────────────────────────────────────────
 function PremarketTab({ trades }) {
-  const { useState, useEffect } = React;
+  const { useState, useEffect, useRef } = React;
   const C = getC();
+  const importInputRef = useRef();
 
   const [preps, setPreps] = useState(() => {
     try { return JSON.parse(localStorage.getItem('premarket_preps') || '{}'); } catch { return {}; }
   });
+  const [importResult, setImportResult] = useState(null); // { added, skipped }
   const [viewDate, setViewDate] = useState(() => {
     try {
       const s = localStorage.getItem('premarket_view_date');
@@ -193,6 +253,32 @@ function PremarketTab({ trades }) {
 
   const updatePrep = (key, field, val) => savePreps({ ...preps, [key]: { ...preps[key], [field]: val } });
   const deletePrep = (key) => { const next = { ...preps }; delete next[key]; savePreps(next); };
+
+  const handleImportCSV = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const rows = parseNotionCSV(ev.target.result);
+      let added = 0, skipped = 0;
+      const next = { ...preps };
+      rows.forEach(prep => {
+        const key = `${prep.date}|${prep.symbol}`;
+        if (next[key]) { skipped++; return; }
+        next[key] = prep;
+        added++;
+      });
+      savePreps(next);
+      setImportResult({ added, skipped });
+      e.target.value = '';
+      // Navigate to first imported month if any
+      if (added > 0) {
+        const firstDate = rows.find(r => !preps[`${r.date}|${r.symbol}`]);
+        if (firstDate) setViewDate(new Date(firstDate.date + 'T12:00:00'));
+      }
+    };
+    reader.readAsText(file);
+  };
 
   const addTicker = () => {
     const sym = newTicker.trim().toUpperCase();
@@ -252,7 +338,22 @@ function PremarketTab({ trades }) {
                 borderRadius:3, width:28, height:28, cursor:'pointer', fontSize:15,
                 display:'flex', alignItems:'center', justifyContent:'center' }}>›</button>
           </div>
-          <span style={{ fontSize:11, color:C.muted }}>Click a day to add or view preps</span>
+          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+            {importResult && (
+              <span style={{ fontSize:11, color:C.muted }}>
+                Imported <strong style={{ color:'rgb(80,200,130)' }}>{importResult.added}</strong> preps
+                {importResult.skipped > 0 && <span>, {importResult.skipped} skipped (duplicates)</span>}
+              </span>
+            )}
+            <span style={{ fontSize:11, color:C.muted }}>Click a day to add or view preps</span>
+            <input ref={importInputRef} type="file" accept=".csv" style={{ display:'none' }} onChange={handleImportCSV} />
+            <button onClick={() => { setImportResult(null); importInputRef.current.click(); }}
+              style={{ background:'none', border:`1px solid ${C.border}`, color:C.muted,
+                fontSize:11, fontWeight:600, padding:'4px 12px', borderRadius:3,
+                cursor:'pointer', fontFamily:'Barlow', flexShrink:0 }}>
+              ↑ Import Notion CSV
+            </button>
+          </div>
         </div>
 
         {/* Day-of-week headers */}
