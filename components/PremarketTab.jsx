@@ -317,21 +317,25 @@ function PremarketTab({ trades }) {
   // Calendar math
   const year  = viewDate.getFullYear();
   const month = viewDate.getMonth();
-  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // 0=Mon
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
   const today = new Date().toISOString().slice(0, 10);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  // 5-column Mon–Fri grid — skip weekends entirely
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // 0=Mon … 6=Sun
+  const padCount = firstDow < 5 ? firstDow : 0; // nulls before first weekday
 
   const cells = [];
-  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let i = 0; i < padCount; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) {
-    cells.push(new Date(year, month, d).toISOString().slice(0, 10));
+    const dow = (new Date(year, month, d).getDay() + 6) % 7;
+    if (dow < 5) cells.push(new Date(year, month, d).toISOString().slice(0, 10));
   }
 
   const getDatePreps  = (date) => Object.values(preps).filter(p => p.date === date).sort((a,b)=>a.symbol.localeCompare(b.symbol));
   const getDateTrades = (date) => trades.filter(t => t.date === date);
 
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const DAYS_HDR = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const DAYS_HDR = ['Mon','Tue','Wed','Thu','Fri'];
 
   const selectedPreps  = selectedDate ? getDatePreps(selectedDate)  : [];
   const selectedTrades = selectedDate ? getDateTrades(selectedDate) : [];
@@ -385,7 +389,7 @@ function PremarketTab({ trades }) {
         </div>
 
         {/* Day-of-week headers */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(7,1fr)',
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)',
           borderBottom:`1px solid ${C.border}`, background:C.surface, flexShrink:0 }}>
           {DAYS_HDR.map(d => (
             <div key={d} style={{ padding:'6px 0', textAlign:'center', fontSize:10,
@@ -395,7 +399,7 @@ function PremarketTab({ trades }) {
 
         {/* Grid */}
         <div style={{ flex:1, overflowY:'auto', display:'grid',
-          gridTemplateColumns:'repeat(7,1fr)', gridAutoRows:'minmax(90px,1fr)', background:C.border, gap:1 }}>
+          gridTemplateColumns:'repeat(5,1fr)', gridAutoRows:'minmax(130px,auto)', background:C.border, gap:1 }}>
           {cells.map((date, i) => {
             if (!date) return <div key={`e-${i}`} style={{ background:C.bg }} />;
 
@@ -434,8 +438,8 @@ function PremarketTab({ trades }) {
                   )}
                 </div>
 
-                {/* Ticker mini cards */}
-                {dPreps.slice(0, 5).map(prep => {
+                {/* Ticker mini cards — show all, cell auto-expands */}
+                {dPreps.map(prep => {
                   const sc = SENT_STYLE[prep.sentiment] || SENT_STYLE['Neutral'];
                   const traded = dTrades.some(t => t.symbol === prep.symbol);
                   return (
@@ -451,9 +455,6 @@ function PremarketTab({ trades }) {
                     </div>
                   );
                 })}
-                {dPreps.length > 5 && (
-                  <div style={{ fontSize:9, color:C.muted, paddingLeft:2 }}>+{dPreps.length-5} more</div>
-                )}
               </div>
             );
           })}
