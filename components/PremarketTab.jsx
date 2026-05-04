@@ -410,8 +410,8 @@ function PremarketTab({ trades }) {
         </div>
 
         {/* Grid */}
-        <div style={{ flex:1, overflowY:'auto', display:'grid',
-          gridTemplateColumns:'repeat(5,1fr)', gridAutoRows:'minmax(160px,auto)', background:C.border, gap:1 }}>
+        <div style={{ flex:1, overflowY:'auto', minHeight:0, display:'grid',
+          gridTemplateColumns:'repeat(5,1fr)', gridAutoRows:'170px', background:C.border, gap:1 }}>
           {cells.map((date, i) => {
             if (!date) return <div key={`e-${i}`} style={{ background:C.bg }} />;
 
@@ -423,12 +423,17 @@ function PremarketTab({ trades }) {
             const dow = new Date(date+'T12:00:00').getDay();
             const isWeekend  = dow === 0 || dow === 6;
 
+            const MAX_VISIBLE = 4;
+            const visiblePreps = dPreps.slice(0, MAX_VISIBLE);
+            const extraCount   = dPreps.length - MAX_VISIBLE;
+
             return (
               <div key={date} onClick={() => setSelectedDate(isSelected ? null : date)}
                 style={{
                   background: isSelected ? C.surface2 : C.bg,
-                  cursor:'pointer', padding:'10px 12px',
-                  display:'flex', flexDirection:'column', gap:4,
+                  cursor:'pointer', padding:'8px 10px',
+                  display:'flex', flexDirection:'column', gap:3,
+                  overflow:'hidden',
                   outline: isSelected ? '2px solid #5ABCCC' : isToday ? `2px solid ${C.muted}` : 'none',
                   outlineOffset:-2, transition:'background 0.1s',
                 }}
@@ -436,36 +441,44 @@ function PremarketTab({ trades }) {
                 onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = isSelected ? C.surface2 : C.bg; }}>
 
                 {/* Date + P&L */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:4 }}>
-                  <span style={{ fontSize:13, fontWeight:700,
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:2, flexShrink:0 }}>
+                  <span style={{ fontSize:12, fontWeight:700,
                     color: isToday ? '#5ABCCC' : C.muted }}>
                     {parseInt(date.slice(-2))}
                   </span>
                   {dTrades.length > 0 && (
-                    <span style={{ fontSize:16, fontWeight:800, letterSpacing:'-0.02em',
+                    <span style={{ fontSize:13, fontWeight:800, letterSpacing:'-0.02em',
                       color: dayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
-                      {dayPnl>=0?'+':''}${Math.round(dayPnl)}
+                      {dayPnl>=0?'+':'-'}${Math.abs(Math.round(dayPnl)) >= 1000
+                        ? (Math.abs(Math.round(dayPnl))/1000).toFixed(1)+'k'
+                        : Math.abs(Math.round(dayPnl))}
                     </span>
                   )}
                 </div>
 
                 {/* Ticker cards */}
-                {dPreps.map(prep => {
+                {visiblePreps.map(prep => {
                   const sc = SENT_STYLE[prep.sentiment] || SENT_STYLE['Neutral'];
                   const traded = dTrades.some(t => t.symbol === prep.symbol);
                   return (
                     <div key={prep.symbol} style={{
                       background:sc.bg, border:`1px solid ${sc.border}`,
-                      borderRadius:3, padding:'4px 8px',
-                      display:'flex', alignItems:'center', gap:7, minWidth:0 }}>
-                      <window.TickerLogo symbol={prep.symbol} size={16} />
-                      <span style={{ fontSize:13, fontWeight:700, color:sc.text,
+                      borderRadius:3, padding:'3px 7px', flexShrink:0,
+                      display:'flex', alignItems:'center', gap:6, minWidth:0 }}>
+                      <window.TickerLogo symbol={prep.symbol} size={14} />
+                      <span style={{ fontSize:12, fontWeight:700, color:sc.text,
                         overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1,
                         letterSpacing:'0.02em' }}>{prep.symbol}</span>
-                      {traded && <span style={{ fontSize:11, color:'#5ABCCC', fontWeight:700, flexShrink:0 }}>✓</span>}
+                      {traded && <span style={{ fontSize:10, color:'#5ABCCC', fontWeight:700, flexShrink:0 }}>✓</span>}
                     </div>
                   );
                 })}
+                {extraCount > 0 && (
+                  <div style={{ fontSize:10, color:'#5ABCCC', fontWeight:600,
+                    paddingLeft:2, flexShrink:0, marginTop:1 }}>
+                    +{extraCount} more
+                  </div>
+                )}
               </div>
             );
           })}
