@@ -556,34 +556,42 @@ function MiniCalendarWidget({trades}) {
         <span style={{fontSize:11,color:C.text,fontWeight:600,minWidth:110,textAlign:'center'}}>{monthLabel}</span>
         {navBtn(1)}
       </div>
-    } bodyStyle={{overflowY:'hidden'}}>
+    } bodyStyle={{display:'flex',flexDirection:'column',overflow:'hidden'}}>
       {/* Day headers */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:1,background:C.border}}>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:1,background:C.border,flexShrink:0}}>
         {['MON','TUE','WED','THU','FRI'].map(d=>(
           <div key={d} style={{background:C.surface2,padding:'5px',textAlign:'center',
             fontSize:9,fontWeight:700,color:C.muted,letterSpacing:'0.08em'}}>{d}</div>
         ))}
       </div>
-      {/* Day cells */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:1,background:C.border}}>
-        {cells.map((date,i)=>{
-          if (!date) return <div key={`e-${i}`} style={{background:C.bg,minHeight:52}} />;
-          const pnl=dailyPnl[date];
-          const hasTrades=pnl!==undefined;
-          const isToday=date===today;
-          const positive=pnl>BE, negative=pnl<-BE;
-          const bg=hasTrades?(positive?'rgba(93,184,120,0.13)':negative?'rgba(224,100,80,0.13)':'rgba(90,95,115,0.10)'):C.bg;
-          const col=hasTrades?(positive?C.green:negative?C.red:C.muted):C.dim;
-          return (
-            <div key={date} style={{background:bg,padding:'6px 8px',minHeight:52,
-              outline:isToday?`1px solid ${C.muted}`:'none',outlineOffset:-1,
-              display:'flex',flexDirection:'column',gap:3}}>
-              <span style={{fontSize:11,fontWeight:700,color:isToday?'#5ABCCC':C.muted}}>{parseInt(date.slice(-2))}</span>
-              {hasTrades&&<span style={{fontSize:12,fontWeight:800,color:col,letterSpacing:'-0.01em'}}>{fmtSign(pnl)}</span>}
-            </div>
-          );
-        })}
-      </div>
+      {/* Day cells — equal row heights that stretch to fill the widget */}
+      {(() => {
+        const numRows = Math.max(1, Math.ceil(cells.length / 5));
+        return (
+          <div style={{flex:1,minHeight:0,display:'grid',
+            gridTemplateColumns:'repeat(5,1fr)',
+            gridTemplateRows:`repeat(${numRows},1fr)`,
+            gap:1,background:C.border}}>
+            {cells.map((date,i)=>{
+              if (!date) return <div key={`e-${i}`} style={{background:C.bg}} />;
+              const pnl=dailyPnl[date];
+              const hasTrades=pnl!==undefined;
+              const isToday=date===today;
+              const positive=pnl>BE, negative=pnl<-BE;
+              const bg=hasTrades?(positive?'rgba(93,184,120,0.13)':negative?'rgba(224,100,80,0.13)':'rgba(90,95,115,0.10)'):C.bg;
+              const col=hasTrades?(positive?C.green:negative?C.red:C.muted):C.dim;
+              return (
+                <div key={date} style={{background:bg,padding:'6px 8px',
+                  outline:isToday?`1px solid ${C.muted}`:'none',outlineOffset:-1,
+                  display:'flex',flexDirection:'column',gap:3,overflow:'hidden'}}>
+                  <span style={{fontSize:11,fontWeight:700,color:isToday?'#5ABCCC':C.muted}}>{parseInt(date.slice(-2))}</span>
+                  {hasTrades&&<span style={{fontSize:12,fontWeight:800,color:col,letterSpacing:'-0.01em'}}>{fmtSign(pnl)}</span>}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
     </Widget>
   );
 }

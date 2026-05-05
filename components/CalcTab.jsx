@@ -3,15 +3,18 @@
 
 function CalcTab() {
   const { useState, useEffect, useRef, useMemo } = React;
-  const _saved = (() => { try { return JSON.parse(sessionStorage.getItem('calc_fields') || '{}'); } catch { return {}; } })();
-  const [risk, setRisk]     = useState(_saved.risk     ?? 300);
-  const [delta, setDelta]   = useState(_saved.delta    ?? 0.5);
-  const [sl, setSl]         = useState(_saved.sl       ?? 0.6);
-  const [entry, setEntry]   = useState(_saved.entry    ?? '');
-  const [stop, setStop]     = useState(_saved.stop     ?? '');
-  const [contracts, setContracts] = useState(_saved.contracts ?? '');
-  const [ticker, setTicker] = useState(_saved.ticker   ?? '');
-  const [side, setSide]     = useState(_saved.side     ?? 'long');
+
+  // Persist fields across dark/light mode toggles (which remount this component)
+  const _s = (() => { try { return JSON.parse(sessionStorage.getItem('calc_fields') || '{}'); } catch { return {}; } })();
+
+  const [risk, setRisk]     = useState(_s.risk     ?? 300);
+  const [delta, setDelta]   = useState(_s.delta    ?? 0.5);
+  const [sl, setSl]         = useState(_s.sl       ?? 0.6);
+  const [entry, setEntry]   = useState(_s.entry    ?? '');
+  const [stop, setStop]     = useState(_s.stop     ?? '');
+  const [contracts, setContracts] = useState(_s.contracts ?? '');
+  const [ticker, setTicker] = useState(_s.ticker   ?? '');
+  const [side, setSide]     = useState(_s.side     ?? 'long');
 
   useEffect(() => {
     sessionStorage.setItem('calc_fields', JSON.stringify({ risk, delta, sl, entry, stop, contracts, ticker, side }));
@@ -146,15 +149,9 @@ function CalcTab() {
 
             {arCalc ? (
               <div style={{ marginTop:8 }}>
-                <div style={{ display:'flex', alignItems:'stretch', gap:0, marginBottom:10, borderRadius:4, overflow:'hidden', border:`1px solid rgba(224,100,80,0.35)` }}>
-                  <div style={{ flex:1, background:'rgba(224,100,80,0.12)', padding:'10px 14px', borderRight:`1px solid rgba(224,100,80,0.25)` }}>
-                    <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', color:'rgb(224,100,80)', marginBottom:4 }}>Total Risk</div>
-                    <div style={{ fontSize:26, fontWeight:900, color:'rgb(224,100,80)', letterSpacing:'-0.02em', lineHeight:1 }}>-${arCalc.totalRisk.toFixed(0)}</div>
-                  </div>
-                  <div style={{ flex:1, background:'rgba(224,100,80,0.06)', padding:'10px 14px' }}>
-                    <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', color:C.muted, marginBottom:4 }}>Per Contract</div>
-                    <div style={{ fontSize:26, fontWeight:900, color:C.text, letterSpacing:'-0.02em', lineHeight:1 }}>${arCalc.riskPerCon.toFixed(0)}</div>
-                  </div>
+                <div style={{ display:'flex', gap:20, padding:'10px 0', borderTop:`1px solid ${C.border}`, fontSize:12, color:C.muted }}>
+                  <span>Risk: <strong style={{color:'rgb(224,100,80)'}}>${arCalc.totalRisk.toFixed(0)}</strong></span>
+                  <span>Per contract: <strong style={{color:C.text}}>${arCalc.riskPerCon.toFixed(0)}</strong></span>
                 </div>
                 {arCalc.levels.map(lv => (
                   <div key={lv.label} style={{ display:'grid', gridTemplateColumns:'52px 1fr 1fr', alignItems:'center', padding:'7px 0', borderBottom:`1px solid ${C.border}` }}>
