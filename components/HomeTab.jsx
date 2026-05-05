@@ -844,7 +844,7 @@ function HomeTab({trades, tweaks}) {
       handle: '.gs-drag-handle',
       float: false,
       animate: false,
-      resizable: { handles: 'se' },
+      resizable: { handles: 'n,ne,e,se,s,sw,w,nw' },
     }, containerRef.current);
 
     const points = {};
