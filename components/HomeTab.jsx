@@ -458,28 +458,33 @@ function NetDailyPnLWidget({trades}) {
 function TradeTimeWidget({trades}) {
   const C = getC();
 
-  const hourData = useMemo(()=>{
+  const slotData = useMemo(()=>{
     const m={};
     trades.forEach(t=>{
       if (!t.openTime) return;
-      const h=parseInt(t.openTime.slice(0,2));
-      if (!m[h]) m[h]={pnl:0,wins:0,losses:0,count:0};
-      m[h].pnl+=t.pnl; m[h].count++;
-      if(t.pnl>BE)m[h].wins++; else if(t.pnl<-BE)m[h].losses++;
+      const [hh,mm] = t.openTime.split(':').map(Number);
+      const slot = hh * 60 + Math.floor(mm / 15) * 15; // minutes since midnight, floored to 15m
+      if (!m[slot]) m[slot]={pnl:0,wins:0,losses:0,count:0};
+      m[slot].pnl+=t.pnl; m[slot].count++;
+      if(t.pnl>BE)m[slot].wins++; else if(t.pnl<-BE)m[slot].losses++;
     });
     return Object.entries(m)
-      .map(([h,d])=>({hour:parseInt(h),winRate:d.count?d.wins/d.count*100:0,...d}))
-      .sort((a,b)=>a.hour-b.hour);
+      .map(([slot,d])=>({slot:parseInt(slot),winRate:d.count?d.wins/d.count*100:0,...d}))
+      .sort((a,b)=>a.slot-b.slot);
   },[trades]);
 
-  const fmt12 = h => { const ampm=h>=12?'PM':'AM'; const h12=h%12||12; return `${h12}:00 ${ampm}`; };
+  const fmtSlot = mins => {
+    const h=Math.floor(mins/60), m=mins%60;
+    const ampm=h>=12?'PM':'AM', h12=h%12||12;
+    return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+  };
 
   return (
     <Widget title="Trade Time Performance">
       <table style={{width:'100%',borderCollapse:'collapse',fontSize:12}}>
         <thead>
           <tr>
-            {['Hour','Trades','Win %','P&L'].map(h=>(
+            {['Window','Trades','Win %','P&L'].map(h=>(
               <th key={h} style={{background:C.surface2,color:C.muted,fontSize:9,fontWeight:700,textTransform:'uppercase',
                 letterSpacing:'0.08em',padding:'7px 12px',textAlign:'left',
                 borderBottom:`1px solid ${C.border}`,whiteSpace:'nowrap'}}>{h}</th>
@@ -487,17 +492,19 @@ function TradeTimeWidget({trades}) {
           </tr>
         </thead>
         <tbody>
-          {hourData.map(r=>(
-            <tr key={r.hour} style={{borderBottom:`1px solid ${C.border}`}}
+          {slotData.map(r=>(
+            <tr key={r.slot} style={{borderBottom:`1px solid ${C.border}`}}
               onMouseEnter={e=>e.currentTarget.style.background=C.surface2}
               onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-              <td style={{padding:'8px 12px',color:C.text,fontWeight:600,fontVariantNumeric:'tabular-nums'}}>{fmt12(r.hour)}</td>
+              <td style={{padding:'8px 12px',color:C.text,fontWeight:600,fontVariantNumeric:'tabular-nums',whiteSpace:'nowrap'}}>
+                {fmtSlot(r.slot)}
+              </td>
               <td style={{padding:'8px 12px',color:C.muted}}>{r.count}</td>
               <td style={{padding:'8px 12px',fontWeight:700,color:wrCol(r.winRate)}}>{r.winRate.toFixed(0)}%</td>
               <td style={{padding:'8px 12px',fontWeight:700,color:pnlCol(r.pnl)}}>{fmtSign(r.pnl)}</td>
             </tr>
           ))}
-          {!hourData.length && (
+          {!slotData.length && (
             <tr><td colSpan={4} style={{padding:'16px 12px',color:C.muted,fontSize:12}}>No open-time data yet.</td></tr>
           )}
         </tbody>
