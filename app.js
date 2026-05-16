@@ -1,7 +1,14 @@
 // ─── Server Storage Shim ──────────────────────────────────────────────────
-// Intercepts localStorage reads/writes and syncs them to the local server's
-// data.json file, so every device that opens the dashboard sees the same data.
-// Falls back silently to localStorage-only if the server is unreachable.
+// Intercepts localStorage reads/writes and syncs them to the server's /data
+// endpoint. Locally this is the Python server; in production it's the
+// Cloudflare Worker API. Falls back silently to localStorage-only if
+// the server is unreachable.
+
+// On localhost use the relative Python server; everywhere else use the
+// deployed Worker. Update this URL after running: wrangler deploy
+const API_BASE = location.hostname === 'localhost'
+  ? ''
+  : 'https://trading-dashboard-api.kenivljh.workers.dev';
 
 const SYNC_KEYS = new Set([
   'ibkr_trades', 'trade_journals', 'custom_setups',
@@ -36,7 +43,7 @@ async function _pushToServer() {
     if (v !== null) payload[k] = v;
   });
   try {
-    await fetch('/data', {
+    await fetch(`${API_BASE}/data`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -46,7 +53,7 @@ async function _pushToServer() {
 
 async function _pullFromServer() {
   try {
-    const res = await fetch('/data', { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API_BASE}/data`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return;
     const data = await res.json();
     if (Object.keys(data).length > 0) {
