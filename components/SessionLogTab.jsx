@@ -7,7 +7,7 @@ const SESSION_CHECKS = [
   'No rules were broken',
 ];
 
-function SessionLogTab() {
+function SessionLogTab({ autoOpen, onAutoOpenDone }) {
   const { useState, useEffect, useMemo } = React;
   const C = window.C;
 
@@ -19,6 +19,19 @@ function SessionLogTab() {
   const [editResult, setEditResult] = useState('yes');
   const [editChecks, setEditChecks] = useState([false,false,false,false]);
   const [showForm, setShowForm] = useState(false);
+
+  // Auto-open at 10:29 PM SGT — triggered by parent App timer
+  useEffect(()=>{
+    if (!autoOpen) return;
+    // Pre-fill today's date in SGT
+    const sgt = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    const todayISO = sgt.toISOString().slice(0,10);
+    setEditDate(todayISO);
+    setEditResult('yes');
+    setEditChecks([false,false,false,false]);
+    setShowForm(true);
+    if (onAutoOpenDone) onAutoOpenDone();
+  },[autoOpen]);
 
   const saveLogs = (next) => {
     const sorted = [...next].sort((a,b)=>b.date.localeCompare(a.date));

@@ -722,38 +722,6 @@ function CalendarDayModal({dateKey, dayTrades, onClose}) {
           )}
         </div>
 
-        {/* Premarket Prep sync */}
-        {dayPreps.length > 0 && !journalTrade && (
-          <div style={{borderTop:`1px solid ${C.border}`,padding:'12px 20px',flexShrink:0,background:C.bg}}>
-            <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',color:'#5ABCCC',marginBottom:10}}>Premarket Prep</div>
-            <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
-              {dayPreps.map(prep=>{
-                const sc = {
-                  'Bullish':           {bg:'rgba(52,168,100,0.15)', border:'rgba(52,168,100,0.5)', text:'rgb(80,200,130)'},
-                  'Cautiously Bullish':{bg:'rgba(190,125,30,0.15)', border:'rgba(190,125,30,0.5)', text:'rgb(220,155,60)'},
-                  'Neutral':           {bg:'rgba(90,95,115,0.15)',  border:'rgba(90,95,115,0.45)', text:'rgb(130,140,160)'},
-                  'Cautiously Bearish':{bg:'rgba(150,65,180,0.15)', border:'rgba(150,65,180,0.5)', text:'rgb(185,100,215)'},
-                  'Bearish':           {bg:'rgba(210,65,65,0.15)',  border:'rgba(210,65,65,0.5)',  text:'rgb(235,100,80)'},
-                }[prep.sentiment] || {bg:C.surface2, border:C.border, text:C.muted};
-                const traded = dayTrades.some(t=>t.symbol===prep.symbol);
-                return (
-                  <div key={prep.symbol} style={{background:sc.bg,border:`1px solid ${sc.border}`,borderRadius:3,padding:'7px 12px',minWidth:130}}>
-                    <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}>
-                      <window.TickerLogo symbol={prep.symbol} size={16} />
-                      <span style={{fontWeight:800,fontSize:12,color:sc.text}}>{prep.symbol}</span>
-                      {prep.sentiment&&<span style={{fontSize:10,color:sc.text,opacity:0.85,marginLeft:'auto'}}>{prep.sentiment}</span>}
-                      {traded&&<span style={{fontSize:10,color:'#5ABCCC',fontWeight:700}}>✓</span>}
-                    </div>
-                    {[['1D',prep.structure1D],['1H',prep.structure1H],['15m',prep.structure15m]].filter(([,v])=>v).map(([lbl,val])=>(
-                      <div key={lbl} style={{fontSize:10,color:C.muted,marginBottom:1}}><span style={{color:C.dim}}>{lbl}: </span>{val}</div>
-                    ))}
-                    {prep.gameplan&&<div style={{fontSize:11,color:C.muted,marginTop:5,lineHeight:1.5,borderTop:`1px solid ${sc.border}`,paddingTop:5}}>{prep.gameplan}</div>}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

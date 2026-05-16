@@ -103,12 +103,14 @@ const PM = {
     }
     return cells;
   },
-  // Week cells (5 weekdays around a given date)
+  // Week cells — always 5 weekdays (Mon–Fri) for the week containing date.
+  // Weekends snap back to the Monday of the preceding work-week.
   weekCells: (date) => {
     const d = new Date(date);
-    const dow = (d.getDay() + 6) % 7; // Mon=0
+    const dow = (d.getDay() + 6) % 7; // Mon=0 … Fri=4, Sat=5, Sun=6
     const monday = new Date(d);
-    monday.setDate(d.getDate() - Math.min(dow, 4));
+    // Sat → back 5, Sun → back 6, weekdays → back their own dow value
+    monday.setDate(d.getDate() - dow);
     const out = [];
     for (let i=0; i<5; i++) {
       const dt = new Date(monday);

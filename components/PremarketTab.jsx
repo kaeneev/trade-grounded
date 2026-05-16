@@ -1,567 +1,438 @@
-// ── PREMARKET PREP TAB ───────────────────────────────────────────────────────
+// ── PREMARKET PREP TAB — Notion-inspired, dashboard-native ────────────────
 
-const SENTIMENTS  = ['Bullish','Cautiously Bullish','Neutral','Cautiously Bearish','Bearish'];
-const STRUCTURES  = ['Bullish','Bearish','Neutral','Consolidation','Trending Up','Trending Down'];
-
-const SENT_STYLE = {
-  'Bullish':            { bg:'rgba(52,168,100,0.18)',  border:'rgba(52,168,100,0.55)',  text:'rgb(80,200,130)'  },
-  'Cautiously Bullish': { bg:'rgba(190,125,30,0.18)',  border:'rgba(190,125,30,0.55)',  text:'rgb(220,155,60)'  },
-  'Neutral':            { bg:'rgba(90,95,115,0.18)',   border:'rgba(90,95,115,0.50)',   text:'rgb(130,140,160)' },
-  'Cautiously Bearish': { bg:'rgba(150,65,180,0.18)',  border:'rgba(150,65,180,0.55)',  text:'rgb(185,100,215)' },
-  'Bearish':            { bg:'rgba(210,65,65,0.18)',   border:'rgba(210,65,65,0.55)',   text:'rgb(235,100,80)'  },
-};
-
-// ── Prep Card (per-ticker detail) ─────────────────────────────────────────────
-function PrepCard({ prep, tradedTrades, C, onChange, onDelete }) {
-  const { useState } = React;
-  const [expanded, setExpanded] = useState(true);
-  const sc = SENT_STYLE[prep.sentiment] || {};
-  const tradedPnl = tradedTrades.reduce((s, t) => s + t.pnl, 0);
-
-  const inp = (extra) => ({
-    background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 3,
-    color: C.text, padding: '5px 8px', fontSize: 12, outline: 'none',
-    fontFamily: 'Barlow', boxSizing: 'border-box', width: '100%', ...extra,
-  });
-
-  return (
-    <div style={{ borderBottom: `1px solid ${C.border}` }}>
-      {/* Collapsible header */}
-      <div onClick={() => setExpanded(v => !v)}
-        style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 16px',
-          cursor:'pointer', background: expanded ? C.surface2 : 'transparent',
-          transition:'background 0.1s' }}>
-        <window.TickerLogo symbol={prep.symbol} size={26} />
-        <span style={{ fontWeight:800, fontSize:13, color:C.text, flex:1 }}>{prep.symbol}</span>
-        {prep.sentiment && (
-          <span style={{ fontSize:10, fontWeight:700, padding:'2px 8px', borderRadius:3,
-            background:sc.bg, color:sc.text, border:`1px solid ${sc.border}`,
-            whiteSpace:'nowrap', flexShrink:0 }}>{prep.sentiment}</span>
-        )}
-        {tradedTrades.length > 0 && (
-          <span style={{ fontSize:10, fontWeight:700, flexShrink:0,
-            color: tradedPnl >= 0 ? 'rgb(80,200,130)' : 'rgb(235,100,80)',
-            background: C.bg, border: `1px solid ${C.border}`, borderRadius:3, padding:'2px 7px' }}>
-            ✓ {tradedPnl >= 0 ? '+' : ''}${Math.round(tradedPnl)}
-          </span>
-        )}
-        <span style={{ fontSize:10, color:C.muted, marginLeft:2, flexShrink:0 }}>{expanded ? '▲' : '▼'}</span>
-      </div>
-
-      {expanded && (
-        <div style={{ padding:'14px 16px', display:'flex', flexDirection:'column', gap:12 }}>
-
-          {/* Sentiment picker */}
-          <div>
-            <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase',
-              letterSpacing:'0.08em', color:C.muted, marginBottom:6 }}>Sentiment</div>
-            <div style={{ display:'flex', flexWrap:'wrap', gap:5 }}>
-              {SENTIMENTS.map(s => {
-                const ssc = SENT_STYLE[s];
-                const active = prep.sentiment === s;
-                return (
-                  <button key={s} onClick={() => onChange('sentiment', active ? '' : s)} style={{
-                    background: active ? ssc.bg : 'transparent',
-                    border: `1px solid ${active ? ssc.border : C.border}`,
-                    color: active ? ssc.text : C.muted,
-                    padding:'4px 10px', borderRadius:3, fontSize:11,
-                    fontWeight: active ? 700 : 400, cursor:'pointer', fontFamily:'Barlow',
-                    transition:'all 0.1s',
-                  }}>{s}</button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Structure selectors */}
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:8 }}>
-            {[['structure1D','1D'],['structure1H','1H'],['structure15m','15m']].map(([field, label]) => (
-              <div key={field}>
-                <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase',
-                  letterSpacing:'0.06em', color:C.muted, marginBottom:4 }}>{label} Structure</div>
-                <select value={prep[field] || ''} onChange={e => onChange(field, e.target.value)}
-                  style={{ ...inp(), padding:'5px 6px', cursor:'pointer',
-                    color: prep[field] ? C.text : C.muted }}>
-                  <option value="">—</option>
-                  {STRUCTURES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </div>
-            ))}
-          </div>
-
-          {/* Avg SL + Contracts */}
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
-            <div>
-              <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase',
-                letterSpacing:'0.06em', color:C.muted, marginBottom:4 }}>Avg Stop Loss ($)</div>
-              <input type="number" step="0.01" value={prep.avgStopLoss || ''}
-                onChange={e => onChange('avgStopLoss', e.target.value)}
-                placeholder="e.g. 0.30" style={inp()} />
-            </div>
-            <div>
-              <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase',
-                letterSpacing:'0.06em', color:C.muted, marginBottom:4 }}>Avg Contracts</div>
-              <input type="number" step="1" value={prep.avgContracts || ''}
-                onChange={e => onChange('avgContracts', e.target.value)}
-                placeholder="e.g. 5" style={inp()} />
-            </div>
-          </div>
-
-          {/* Gameplan */}
-          <div>
-            <div style={{ fontSize:10, fontWeight:700, textTransform:'uppercase',
-              letterSpacing:'0.06em', color:C.muted, marginBottom:4 }}>Gameplan</div>
-            <textarea rows={3} value={prep.gameplan || ''}
-              onChange={e => onChange('gameplan', e.target.value)}
-              placeholder="What's the plan for this ticker today…"
-              style={{ ...inp(), resize:'vertical', lineHeight:1.6, padding:'7px 10px' }} />
-          </div>
-
-          {/* Trades taken section */}
-          {tradedTrades.length > 0 && (
-            <div style={{ background:C.bg, borderRadius:3, border:`1px solid ${C.border}`, overflow:'hidden' }}>
-              <div style={{ padding:'6px 12px', borderBottom:`1px solid ${C.border}`,
-                fontSize:10, fontWeight:700, textTransform:'uppercase',
-                letterSpacing:'0.08em', color:'#5ABCCC' }}>Trades Taken</div>
-              {tradedTrades.map(t => {
-                const isWin = t.pnl > BE_THRESHOLD, isLoss = t.pnl < -BE_THRESHOLD;
-                return (
-                  <div key={t.id} style={{ display:'flex', alignItems:'center',
-                    justifyContent:'space-between', padding:'7px 12px',
-                    borderBottom:`1px solid ${C.border}`, fontSize:12 }}>
-                    <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0 }}>
-                      <span style={{ color:C.muted, flexShrink:0 }}>{(t.openTime||'').slice(0,5)}</span>
-                      <span style={{ color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{t.desc}</span>
-                    </div>
-                    <div style={{ display:'flex', alignItems:'center', gap:8, flexShrink:0 }}>
-                      <span style={{ color:C.muted, fontSize:11 }}>{t.qty}× {t.side.toUpperCase()}</span>
-                      <span style={{ fontWeight:700, color: isWin?'rgb(80,200,130)':isLoss?'rgb(235,100,80)':C.muted }}>
-                        {t.pnl >= 0 ? '+' : ''}${t.pnl.toFixed(0)}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-              <div style={{ padding:'6px 12px', display:'flex', justifyContent:'space-between', fontSize:11, fontWeight:700 }}>
-                <span style={{ color:C.muted }}>Day total for {prep.symbol}</span>
-                <span style={{ color: tradedPnl >= 0 ? 'rgb(80,200,130)' : 'rgb(235,100,80)' }}>
-                  {tradedPnl >= 0 ? '+' : ''}${tradedPnl.toFixed(0)}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Remove button */}
-          <div style={{ display:'flex', justifyContent:'flex-end' }}>
-            <button onClick={onDelete}
-              style={{ background:'none', border:`1px solid ${C.border}`, color:C.muted,
-                padding:'4px 12px', borderRadius:3, fontSize:11, cursor:'pointer', fontFamily:'Barlow' }}>
-              Remove
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Notion CSV parser ─────────────────────────────────────────────────────────
-function parseNotionCSV(text) {
-  // Normalise line endings
-  const lines = text.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-  if (lines.length < 2) return [];
-
-  // RFC-4180 CSV row parser (handles quoted fields with embedded commas/newlines)
-  const parseRow = (line) => {
-    const cols = [];
-    let cur = '', inQuote = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuote && line[i+1] === '"') { cur += '"'; i++; } // escaped quote
-        else { inQuote = !inQuote; }
-      } else if (ch === ',' && !inQuote) {
-        cols.push(cur); cur = '';
-      } else {
-        cur += ch;
-      }
-    }
-    cols.push(cur);
-    return cols;
-  };
-
-  const headers = parseRow(lines[0]).map(h => h.trim());
-  const results = [];
-
-  // Non-ticker page names to skip
-  const SKIP = /review|analysis|monthly|weekly|pre-market|post-market|gameplan/i;
-
-  // Extract ticker: "SPY | ES" → "SPY", "QQQ | NQ" → "QQQ"
-  const extractTicker = (name) => {
-    const raw = name.split('|')[0].trim();         // take part before "|"
-    const tok = raw.split(/\s+/)[0].toUpperCase(); // first word
-    return tok;
-  };
-
-  // Only accept 2–6 uppercase letter tickers
-  const isTicker = (s) => /^[A-Z]{1,6}$/.test(s);
-
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    const vals = parseRow(lines[i]);
-    const row = {};
-    headers.forEach((h, idx) => { row[h] = (vals[idx] || '').trim(); });
-
-    const rawName = row['Name'] || row['name'] || '';
-    if (!rawName || SKIP.test(rawName)) continue;
-
-    const symbol = extractTicker(rawName);
-    if (!isTicker(symbol)) continue;
-
-    // Parse date: "September 2, 2025" or "2026-04-29"
-    // Use local date components to avoid UTC midnight timezone shift
-    let date = '';
-    const raw = row['Date'] || row['date'] || '';
-    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
-      date = raw.slice(0, 10);
-    } else if (raw) {
-      const d = new Date(raw);
-      if (!isNaN(d)) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        date = `${y}-${m}-${day}`;
-      }
-    }
-    if (!date) continue;
-
-    results.push({
-      date,
-      symbol,
-      structure1D:  row['1D Structure']  || '',
-      structure1H:  row['1H Structure']  || '',
-      structure15m: row['15m Structure'] || '',
-      sentiment:    row['Sentiment']     || '',
-      avgStopLoss:  row['Avg Stop Loss'] || '',
-      avgContracts: row['Avg No. of Cons'] || row['Avg No. of Contracts'] || '',
-      gameplan:     row['Gameplan']      || '',
-    });
-  }
-  return results;
-}
-
-// ── Main Premarket Tab ────────────────────────────────────────────────────────
 function PremarketTab({ trades }) {
-  const { useState, useEffect, useRef } = React;
-  const C = getC();
-  const importInputRef = useRef();
+  const { useState, useEffect, useRef, useMemo } = React;
+  const C = window.C;
+  const PM = window.PM;
+  const today = PM.iso(new Date());
 
-  const [preps, setPreps] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('premarket_preps') || '{}'); } catch { return {}; }
-  });
-  const [importResult, setImportResult] = useState(null); // { added, skipped }
-  const [viewDate, setViewDate] = useState(() => {
+  // Persisted state
+  const [preps, setPreps] = useState(() => window.PM_STORE.load());
+  const [view, setView] = useState(() => localStorage.getItem('premarket_view_mode') || 'month');
+  const [anchor, setAnchor] = useState(() => {
     try {
       const s = localStorage.getItem('premarket_view_date');
       return s ? new Date(s) : new Date();
     } catch { return new Date(); }
   });
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [newTicker, setNewTicker]       = useState('');
+
+  // Modal state
+  const [openTicker, setOpenTicker] = useState(null); // { date, symbol }
+  const [importResult, setImportResult] = useState(null);
+  const importInputRef = useRef();
+  const replaceModeRef = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem('premarket_view_date', viewDate.toISOString());
-  }, [viewDate]);
-
-  useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') setSelectedDate(null); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+    localStorage.setItem('premarket_view_mode', view);
+    // When switching to day view, snap weekend anchors to nearest weekday
+    if (view === 'today') {
+      const dow = (anchor.getDay() + 6) % 7; // Mon=0…Fri=4, Sat=5, Sun=6
+      if (dow >= 5) {
+        const f = new Date(anchor);
+        f.setDate(anchor.getDate() + (dow === 5 ? -1 : 1)); // Sat→Fri, Sun→Mon
+        setAnchor(f);
+      }
+    }
+  }, [view]);
+  useEffect(() => { localStorage.setItem('premarket_view_date', anchor.toISOString()); }, [anchor]);
 
   const savePreps = (next) => {
     setPreps(next);
-    localStorage.setItem('premarket_preps', JSON.stringify(next));
+    window.PM_STORE.save(next);
   };
 
-  const updatePrep = (key, field, val) => savePreps({ ...preps, [key]: { ...preps[key], [field]: val } });
-  const deletePrep = (key) => { const next = { ...preps }; delete next[key]; savePreps(next); };
+  const updatePrep = (date, symbol, field, val) => {
+    const key = window.PM_STORE.key(date, symbol);
+    savePreps({ ...preps, [key]: { ...preps[key], [field]: val } });
+  };
 
-  const handleImportCSV = (e, replaceAll = false) => {
+  const deletePrep = (date, symbol) => {
+    const key = window.PM_STORE.key(date, symbol);
+    const next = { ...preps };
+    delete next[key];
+    savePreps(next);
+    setOpenTicker(null);
+  };
+
+  // Add a ticker (used by + buttons in cells)
+  const [addingFor, setAddingFor] = useState(null); // {date}
+  const [newTicker, setNewTicker] = useState('');
+  const addTicker = (date, symbol) => {
+    const sym = (symbol || '').trim().toUpperCase();
+    if (!sym || !date) return;
+    const key = window.PM_STORE.key(date, sym);
+    if (!preps[key]) {
+      savePreps({
+        ...preps,
+        [key]: {
+          date, symbol: sym,
+          structure1D:'', structure1H:'', structure15m:'',
+          sentiment:'', gameplan:'', keyLevels:'',
+        },
+      });
+    }
+    setAddingFor(null);
+    setNewTicker('');
+    // Open the new ticker for editing
+    setOpenTicker({ date, symbol: sym });
+  };
+
+  // Import CSV
+  const handleImportCSV = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    const replaceAll = replaceModeRef.current;
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const rows = parseNotionCSV(ev.target.result);
+      const rows = window.parseNotionCSV(ev.target.result);
       let added = 0, skipped = 0;
       const next = replaceAll ? {} : { ...preps };
       rows.forEach(prep => {
-        const key = `${prep.date}|${prep.symbol}`;
+        const key = window.PM_STORE.key(prep.date, prep.symbol);
         if (!replaceAll && next[key]) { skipped++; return; }
         next[key] = prep;
         added++;
       });
       savePreps(next);
       setImportResult({ added, skipped, replaced: replaceAll });
+      setTimeout(() => setImportResult(null), 5000);
       e.target.value = '';
-      if (added > 0) {
-        const first = rows[0];
-        if (first) setViewDate(new Date(first.date + 'T12:00:00'));
-      }
+      if (added > 0 && rows[0]) setAnchor(PM.fromISO(rows[0].date));
     };
     reader.readAsText(file);
   };
 
-  const addTicker = () => {
-    const sym = newTicker.trim().toUpperCase();
-    if (!sym || !selectedDate) return;
-    const key = `${selectedDate}|${sym}`;
-    if (!preps[key]) {
-      savePreps({
-        ...preps,
-        [key]: { date:selectedDate, symbol:sym, structure1D:'', structure1H:'',
-          structure15m:'', sentiment:'', avgStopLoss:'', avgContracts:'', gameplan:'' },
-      });
-    }
-    setNewTicker('');
+  // Snap a date to the nearest weekday (Mon–Fri).
+  // Sat → previous Fri; Sun → next Mon.
+  const snapWeekday = (d) => {
+    const dow = (d.getDay() + 6) % 7; // Mon=0 … Fri=4, Sat=5, Sun=6
+    if (dow === 5) { const f = new Date(d); f.setDate(d.getDate() - 1); return f; } // Sat→Fri
+    if (dow === 6) { const f = new Date(d); f.setDate(d.getDate() + 1); return f; } // Sun→Mon
+    return d;
   };
 
-  // Calendar math
-  const year  = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-  const today = new Date().toISOString().slice(0, 10);
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // Date nav
+  const goToday = () => {
+    const d = new Date();
+    setAnchor(view === 'today' ? snapWeekday(d) : d);
+  };
+  const stepBy = (delta) => {
+    const d = new Date(anchor);
+    if (view === 'month') {
+      d.setMonth(d.getMonth() + delta);
+    } else if (view === 'week') {
+      d.setDate(d.getDate() + delta * 7);
+    } else {
+      // Day view — step one day at a time, skipping weekends
+      do { d.setDate(d.getDate() + delta); }
+      while ((d.getDay() + 6) % 7 >= 5); // skip Sat (5) and Sun (6)
+    }
+    setAnchor(d);
+  };
 
-  // 5-column Mon–Fri grid — skip weekends entirely
-  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // 0=Mon … 6=Sun
-  const padCount = firstDow < 5 ? firstDow : 0; // nulls before first weekday
+  // Hot keys: t = today, ←/→ navigate
+  useEffect(() => {
+    const onKey = (e) => {
+      if (openTicker) return; // modal handles its own keys
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key === 't' || e.key === 'T') goToday();
+      else if (e.key === 'ArrowLeft') stepBy(-1);
+      else if (e.key === 'ArrowRight') stepBy(1);
+      else if (e.key === '1') setView('month');
+      else if (e.key === '2') setView('week');
+      else if (e.key === '3') setView('today');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
-  const cells = [];
-  for (let i = 0; i < padCount; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dow = (new Date(year, month, d).getDay() + 6) % 7;
-    if (dow < 5) cells.push(new Date(year, month, d).toISOString().slice(0, 10));
-  }
+  // Adjacent ticker navigation in modal
+  const dayTickers = openTicker
+    ? Object.values(preps).filter(p => p.date === openTicker.date)
+        .map(p => p.symbol).sort()
+    : [];
+  const tIdx = openTicker ? dayTickers.indexOf(openTicker.symbol) : -1;
+  const onPrev = tIdx > 0 ? () => setOpenTicker({ ...openTicker, symbol: dayTickers[tIdx-1] }) : null;
+  const onNext = tIdx >= 0 && tIdx < dayTickers.length-1
+    ? () => setOpenTicker({ ...openTicker, symbol: dayTickers[tIdx+1] }) : null;
 
-  const getDatePreps  = (date) => Object.values(preps).filter(p => p.date === date).sort((a,b)=>a.symbol.localeCompare(b.symbol));
-  const getDateTrades = (date) => trades.filter(t => t.date === date);
-
+  // Header label
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const DAYS_HDR = ['Mon','Tue','Wed','Thu','Fri'];
+  const headerLabel = (() => {
+    if (view === 'month') return `${MONTHS[anchor.getMonth()]} ${anchor.getFullYear()}`;
+    if (view === 'week') {
+      const cells = PM.weekCells(anchor);
+      const a = PM.fromISO(cells[0]), b = PM.fromISO(cells[4]);
+      const sameMonth = a.getMonth() === b.getMonth();
+      return sameMonth
+        ? `${MONTHS[a.getMonth()].slice(0,3)} ${a.getDate()}–${b.getDate()}, ${a.getFullYear()}`
+        : `${MONTHS[a.getMonth()].slice(0,3)} ${a.getDate()} – ${MONTHS[b.getMonth()].slice(0,3)} ${b.getDate()}`;
+    }
+    return anchor.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+  })();
 
-  const selectedPreps  = selectedDate ? getDatePreps(selectedDate)  : [];
-  const selectedTrades = selectedDate ? getDateTrades(selectedDate) : [];
-  const selectedDayPnl = selectedTrades.reduce((s,t)=>s+t.pnl, 0);
+  // Stats range: either tied to current calendar view or a custom date range
+  const [statsMode, setStatsMode] = useState('view'); // 'view' | 'custom'
+  const [statsFrom, setStatsFrom] = useState('');
+  const [statsTo,   setStatsTo]   = useState('');
+
+  // Stats: planning coverage on current view's range
+  const rangeISO = useMemo(() => {
+    if (view === 'month') return PM.monthCells(anchor.getFullYear(), anchor.getMonth()).filter(Boolean);
+    if (view === 'week')  return PM.weekCells(anchor);
+    return [PM.iso(anchor)];
+  }, [view, anchor]);
+
+  const statsRangeISO = useMemo(() => {
+    if (statsMode !== 'custom') return rangeISO;
+    if (!statsFrom && !statsTo) return rangeISO;
+    const result = [];
+    const start = statsFrom ? new Date(statsFrom + 'T00:00:00') : new Date(rangeISO[0] + 'T00:00:00');
+    const end   = statsTo   ? new Date(statsTo   + 'T00:00:00') : new Date();
+    const d = new Date(start);
+    while (d <= end) {
+      const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+      result.push(`${y}-${m}-${day}`);
+      d.setDate(d.getDate() + 1);
+    }
+    return result;
+  }, [statsMode, statsFrom, statsTo, rangeISO]);
+
+  const stats = useMemo(() => {
+    const days = new Set(statsRangeISO);
+    const tradedDays = new Set(trades.filter(t => days.has(t.date)).map(t => t.date));
+    const planned = Object.values(preps).filter(p => days.has(p.date));
+    const plannedSyms = new Set(planned.map(p => p.symbol+'|'+p.date));
+    const tradedInRange = trades.filter(t => days.has(t.date));
+    const hits = tradedInRange.filter(t => plannedSyms.has(t.symbol+'|'+t.date));
+    const offPlan = tradedInRange.filter(t => !plannedSyms.has(t.symbol+'|'+t.date));
+    return {
+      planned: planned.length,
+      tradedDays: tradedDays.size,
+      hitRate: tradedInRange.length ? (hits.length / tradedInRange.length) * 100 : 0,
+      offPlan: offPlan.length,
+    };
+  }, [preps, trades, statsRangeISO]);
 
   return (
-    <div style={{ display:'flex', height:'100%', overflow:'hidden', background:C.bg }}>
+    <div style={{ display:'flex', flexDirection:'column', height:'100%', background: C.bg, overflow:'hidden' }}>
 
-      {/* ── CALENDAR ─────────────────────────────────────────────────────── */}
-      <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', minWidth:0 }}>
-
-        {/* Month nav */}
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between',
-          padding:'11px 20px', borderBottom:`1px solid ${C.border}`, flexShrink:0, background:C.surface }}>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            <button onClick={() => setViewDate(new Date(year, month-1, 1))}
-              style={{ background:'none', border:`1px solid ${C.border}`, color:C.text,
-                borderRadius:3, width:28, height:28, cursor:'pointer', fontSize:15,
-                display:'flex', alignItems:'center', justifyContent:'center' }}>‹</button>
-            <span style={{ fontSize:14, fontWeight:800, letterSpacing:'0.04em',
-              color:C.text, minWidth:155, textAlign:'center' }}>{MONTHS[month]} {year}</span>
-            <button onClick={() => setViewDate(new Date(year, month+1, 1))}
-              style={{ background:'none', border:`1px solid ${C.border}`, color:C.text,
-                borderRadius:3, width:28, height:28, cursor:'pointer', fontSize:15,
-                display:'flex', alignItems:'center', justifyContent:'center' }}>›</button>
+      {/* Top toolbar */}
+      <div style={{
+        display:'flex', alignItems:'center', justifyContent:'space-between',
+        padding:'10px 20px', borderBottom:`1px solid ${C.border}`, background: C.surface,
+        flexShrink: 0, gap: 12, flexWrap: 'wrap',
+      }}>
+        {/* Date nav cluster */}
+        <div style={{ display:'flex', alignItems:'center', gap: 8 }}>
+          <button onClick={goToday} style={pillBtn(C)}>Today</button>
+          <div style={{ display:'flex', gap: 1 }}>
+            <button onClick={()=>stepBy(-1)} style={iconBtn(C, 'left')}>‹</button>
+            <button onClick={()=>stepBy(1)}  style={iconBtn(C, 'right')}>›</button>
           </div>
-          <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-            {importResult && (
-              <span style={{ fontSize:11, color:C.muted }}>
-                {importResult.replaced ? 'Replaced with ' : 'Imported '}
-                <strong style={{ color:'rgb(80,200,130)' }}>{importResult.added}</strong> preps
-                {importResult.skipped > 0 && `, ${importResult.skipped} skipped`}
-              </span>
+          <span style={{
+            fontSize: 14, fontWeight: 700, color: C.text, letterSpacing: '0.01em',
+            minWidth: 200, marginLeft: 4,
+          }}>{headerLabel}</span>
+        </div>
+
+        {/* Stats strip */}
+        <div style={{ display:'flex', gap: 12, alignItems:'center', fontSize: 11, color: C.muted, flexWrap:'wrap' }}>
+          <Stat label="Planned" value={stats.planned} />
+          <Stat label="Traded days" value={stats.tradedDays} />
+          <Stat label="Hit rate" value={`${stats.hitRate.toFixed(0)}%`}
+            tone={stats.hitRate >= 70 ? 'pos' : stats.hitRate >= 40 ? 'mid' : 'neg'} />
+          {stats.offPlan > 0 && (
+            <Stat label="Off-plan trades" value={stats.offPlan} tone="warn" />
+          )}
+          <div style={{ display:'flex', alignItems:'center', gap: 6, marginLeft: 4 }}>
+            <button onClick={() => setStatsMode(statsMode === 'custom' ? 'view' : 'custom')} style={{
+              background: statsMode === 'custom' ? 'oklch(58% 0.13 200 / 0.15)' : 'transparent',
+              border: `1px solid ${statsMode === 'custom' ? '#5ABCCC' : C.border}`,
+              color: statsMode === 'custom' ? '#5ABCCC' : C.muted,
+              padding: '2px 9px', borderRadius: 20, fontSize: 10, fontWeight: 600,
+              cursor: 'pointer', fontFamily: 'inherit',
+            }}>Custom range</button>
+            {statsMode === 'custom' && (
+              <>
+                <input type="date" value={statsFrom} onChange={e => setStatsFrom(e.target.value)}
+                  style={{ background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 20,
+                    color: C.text, fontSize: 10, padding: '2px 8px', outline: 'none',
+                    fontFamily: 'inherit', colorScheme: 'dark' }} />
+                <span style={{ color: C.muted }}>–</span>
+                <input type="date" value={statsTo} onChange={e => setStatsTo(e.target.value)}
+                  style={{ background: C.surface2, border: `1px solid ${C.border}`, borderRadius: 20,
+                    color: C.text, fontSize: 10, padding: '2px 8px', outline: 'none',
+                    fontFamily: 'inherit', colorScheme: 'dark' }} />
+              </>
             )}
-            <input ref={importInputRef} type="file" accept=".csv" style={{ display:'none' }}
-              onChange={e => handleImportCSV(e, importInputRef._replace)} />
-            <button onClick={() => { importInputRef._replace = false; setImportResult(null); importInputRef.current.click(); }}
-              style={{ background:'none', border:`1px solid ${C.border}`, color:C.muted,
-                fontSize:11, fontWeight:600, padding:'4px 12px', borderRadius:3,
-                cursor:'pointer', fontFamily:'Barlow', flexShrink:0 }}>
-              ↑ Import CSV
-            </button>
-            <button onClick={() => { importInputRef._replace = true; setImportResult(null); importInputRef.current.click(); }}
-              style={{ background:'none', border:`1px solid ${C.border}`, color:'rgb(235,100,80)',
-                fontSize:11, fontWeight:600, padding:'4px 12px', borderRadius:3,
-                cursor:'pointer', fontFamily:'Barlow', flexShrink:0 }}
-              title="Clear all existing preps and replace with CSV">
-              ↺ Replace all
-            </button>
           </div>
         </div>
 
-        {/* Day-of-week headers */}
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(5,1fr)',
-          borderBottom:`1px solid ${C.border}`, background:C.surface, flexShrink:0 }}>
-          {DAYS_HDR.map(d => (
-            <div key={d} style={{ padding:'6px 0', textAlign:'center', fontSize:10,
-              fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', color:C.muted }}>{d}</div>
-          ))}
-        </div>
-
-        {/* Grid */}
-        <div style={{ flex:1, overflowY:'auto', minHeight:0, display:'grid',
-          gridTemplateColumns:'repeat(5,1fr)', gridAutoRows:'170px', background:C.border, gap:1 }}>
-          {cells.map((date, i) => {
-            if (!date) return <div key={`e-${i}`} style={{ background:C.bg }} />;
-
-            const dPreps  = getDatePreps(date);
-            const dTrades = getDateTrades(date);
-            const dayPnl  = dTrades.reduce((s,t)=>s+t.pnl, 0);
-            const isToday    = date === today;
-            const isSelected = date === selectedDate;
-            const dow = new Date(date+'T12:00:00').getDay();
-            const isWeekend  = dow === 0 || dow === 6;
-
-            const MAX_VISIBLE = 4;
-            const visiblePreps = dPreps.slice(0, MAX_VISIBLE);
-            const extraCount   = dPreps.length - MAX_VISIBLE;
-
-            return (
-              <div key={date} onClick={() => setSelectedDate(isSelected ? null : date)}
-                style={{
-                  background: isSelected ? C.surface2 : C.bg,
-                  cursor:'pointer', padding:'8px 10px',
-                  display:'flex', flexDirection:'column', gap:3,
-                  overflow:'hidden',
-                  outline: isSelected ? '2px solid #5ABCCC' : isToday ? `2px solid ${C.muted}` : 'none',
-                  outlineOffset:-2, transition:'background 0.1s',
-                }}
-                onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = C.surface; }}
-                onMouseLeave={e => { if (!isSelected) e.currentTarget.style.background = isSelected ? C.surface2 : C.bg; }}>
-
-                {/* Date + P&L */}
-                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', marginBottom:2, flexShrink:0 }}>
-                  <span style={{ fontSize:12, fontWeight:700,
-                    color: isToday ? '#5ABCCC' : C.muted }}>
-                    {parseInt(date.slice(-2))}
-                  </span>
-                  {dTrades.length > 0 && (
-                    <span style={{ fontSize:13, fontWeight:800, letterSpacing:'-0.02em',
-                      color: dayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
-                      {dayPnl>=0?'+':'-'}${Math.abs(Math.round(dayPnl)) >= 1000
-                        ? (Math.abs(Math.round(dayPnl))/1000).toFixed(1)+'k'
-                        : Math.abs(Math.round(dayPnl))}
-                    </span>
-                  )}
-                </div>
-
-                {/* Ticker cards */}
-                {visiblePreps.map(prep => {
-                  const sc = SENT_STYLE[prep.sentiment] || SENT_STYLE['Neutral'];
-                  const traded = dTrades.some(t => t.symbol === prep.symbol);
-                  return (
-                    <div key={prep.symbol} style={{
-                      background:sc.bg, border:`1px solid ${sc.border}`,
-                      borderRadius:3, padding:'3px 7px', flexShrink:0,
-                      display:'flex', alignItems:'center', gap:6, minWidth:0 }}>
-                      <window.TickerLogo symbol={prep.symbol} size={14} />
-                      <span style={{ fontSize:12, fontWeight:700, color:sc.text,
-                        overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1,
-                        letterSpacing:'0.02em' }}>{prep.symbol}</span>
-                      {traded && <span style={{ fontSize:10, color:'#5ABCCC', fontWeight:700, flexShrink:0 }}>✓</span>}
-                    </div>
-                  );
-                })}
-                {extraCount > 0 && (
-                  <div style={{ fontSize:10, color:'#5ABCCC', fontWeight:600,
-                    paddingLeft:2, flexShrink:0, marginTop:1 }}>
-                    +{extraCount} more
-                  </div>
-                )}
-              </div>
-            );
-          })}
+        {/* View switcher + import */}
+        <div style={{ display:'flex', alignItems:'center', gap: 8 }}>
+          <div style={{
+            display:'flex', background: C.bg, border: `1px solid ${C.border}`,
+            borderRadius: 4, padding: 2,
+          }}>
+            {[['month','Month'],['week','Week'],['today','Day']].map(([k, l]) => (
+              <button key={k} onClick={()=>setView(k)} style={{
+                background: view===k ? C.surface2 : 'transparent', border:'none',
+                color: view===k ? C.text : C.muted,
+                padding:'4px 12px', borderRadius: 3, fontSize: 11, fontWeight: 600,
+                cursor:'pointer', fontFamily:'inherit',
+              }}>{l}</button>
+            ))}
+          </div>
+          <input ref={importInputRef} type="file" accept=".csv" style={{display:'none'}}
+            onChange={handleImportCSV} />
+          <button onClick={()=>{ replaceModeRef.current=false; importInputRef.current.click(); }}
+            style={pillBtn(C)} title="Import Notion CSV (additive)">↑ Import</button>
+          <button onClick={()=>{
+            if (confirm('Replace ALL preps with the imported CSV? This cannot be undone.')) {
+              replaceModeRef.current = true;
+              importInputRef.current.click();
+            }
+          }} style={{ ...pillBtn(C), color: 'oklch(75% 0.14 25)' }} title="Replace all preps">↺</button>
         </div>
       </div>
 
-      {/* ── DAY MODAL ────────────────────────────────────────────────────── */}
-      {selectedDate && (
-        <div onClick={e => { if (e.target === e.currentTarget) setSelectedDate(null); }}
-          style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.72)', zIndex:800,
-            display:'flex', alignItems:'center', justifyContent:'center', padding:24 }}>
+      {/* Import result toast */}
+      {importResult && (
+        <div style={{
+          padding:'7px 20px', background: 'oklch(28% 0.10 175 / 0.3)',
+          borderBottom:`1px solid oklch(55% 0.13 175 / 0.4)`,
+          fontSize: 12, color: 'oklch(82% 0.14 175)', flexShrink: 0,
+        }}>
+          {importResult.replaced ? 'Replaced with ' : 'Imported '}
+          <strong>{importResult.added}</strong> preps
+          {importResult.skipped > 0 && ` · ${importResult.skipped} duplicates skipped`}
+        </div>
+      )}
 
-          <div style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:6,
-            width:'100%', maxWidth:680, maxHeight:'88vh', display:'flex', flexDirection:'column',
-            overflow:'hidden', boxShadow:'0 12px 48px rgba(0,0,0,0.6)' }}>
+      {/* Active view */}
+      {view === 'month' && (
+        <window.MonthView
+          year={anchor.getFullYear()} month={anchor.getMonth()}
+          preps={preps} trades={trades} today={today}
+          onOpenTicker={(date, symbol) => setOpenTicker({ date, symbol })}
+          onAddTicker={(date) => setAddingFor({ date })}
+          onOpenDay={(date) => { setAnchor(PM.fromISO(date)); setView('today'); }}
+        />
+      )}
+      {view === 'week' && (
+        <window.WeekView
+          anchorDate={anchor} preps={preps} trades={trades} today={today}
+          onOpenTicker={(date, symbol) => setOpenTicker({ date, symbol })}
+          onAddTicker={(date) => setAddingFor({ date })}
+        />
+      )}
+      {view === 'today' && (
+        <window.TodayView
+          date={PM.iso(anchor)} preps={preps} trades={trades}
+          onOpenTicker={(date, symbol) => setOpenTicker({ date, symbol })}
+          onAddTicker={(date, sym) => sym ? addTicker(date, sym) : setAddingFor({ date })}
+          onChangeDate={(d) => setAnchor(PM.fromISO(d))}
+        />
+      )}
 
-            {/* Modal header */}
-            <div style={{ padding:'16px 20px', borderBottom:`1px solid ${C.border}`,
-              flexShrink:0, display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-              <div style={{ display:'flex', alignItems:'center', gap:16 }}>
-                <span style={{ fontSize:16, fontWeight:800, color:C.text }}>
-                  {new Date(selectedDate+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
-                </span>
-                {selectedTrades.length > 0 && (
-                  <span style={{ fontSize:12, color:C.muted }}>
-                    {selectedTrades.length} trade{selectedTrades.length>1?'s':''} ·
-                    <strong style={{ marginLeft:4,
-                      color: selectedDayPnl>=0?'rgb(80,200,130)':'rgb(235,100,80)' }}>
-                      {selectedDayPnl>=0?'+':''}${selectedDayPnl.toFixed(0)}
-                    </strong>
-                  </span>
-                )}
-              </div>
-              <button onClick={() => setSelectedDate(null)}
-                style={{ background:'none', border:'none', color:C.muted, fontSize:20,
-                  cursor:'pointer', padding:'2px 8px', lineHeight:1, borderRadius:2 }}>✕</button>
+      {/* Add ticker mini-modal */}
+      {addingFor && (
+        <div onClick={(e)=>{ if (e.target===e.currentTarget) setAddingFor(null); }} style={{
+          position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', zIndex:850,
+          display:'flex', alignItems:'center', justifyContent:'center',
+        }}>
+          <div style={{
+            background: C.surface, border:`1px solid ${C.border}`, borderRadius: 6,
+            padding: 18, width: 360, boxShadow:'0 12px 48px rgba(0,0,0,0.6)',
+          }}>
+            <div style={{ fontSize: 11, color: C.muted, fontWeight: 600, marginBottom: 4, textTransform:'uppercase', letterSpacing:'0.08em' }}>
+              {PM.fromISO(addingFor.date).toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}
             </div>
-
-            {/* Add ticker row */}
-            <div style={{ padding:'12px 20px', borderBottom:`1px solid ${C.border}`,
-              flexShrink:0, display:'flex', gap:8 }}>
-              <input value={newTicker} onChange={e => setNewTicker(e.target.value.toUpperCase())}
-                onKeyDown={e => e.key==='Enter' && addTicker()}
-                placeholder="Add ticker (e.g. TSLA)" maxLength={8}
-                style={{ flex:1, background:C.surface2, border:`1px solid ${C.border}`,
-                  borderRadius:3, color:C.text, padding:'7px 12px', fontSize:13, outline:'none',
-                  fontFamily:'Barlow', textTransform:'uppercase' }} />
-              <button onClick={addTicker}
-                style={{ background:'#5ABCCC', border:'none', color:C.surface, padding:'7px 20px',
-                  borderRadius:3, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'Barlow' }}>
-                + Add
-              </button>
+            <div style={{ fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>
+              Add ticker prep
             </div>
-
-            {/* Prep list */}
-            <div style={{ flex:1, overflowY:'auto' }}>
-              {selectedPreps.length === 0 ? (
-                <div style={{ padding:40, textAlign:'center', color:C.dim, fontSize:13, lineHeight:2 }}>
-                  No preps for this day yet.<br />Add a ticker above to get started.
-                </div>
-              ) : (
-                selectedPreps.map(prep => {
-                  const key = `${prep.date}|${prep.symbol}`;
-                  const tradedTrades = selectedTrades.filter(t => t.symbol === prep.symbol);
-                  return (
-                    <PrepCard key={key} prep={prep} tradedTrades={tradedTrades} C={C}
-                      onChange={(field, val) => updatePrep(key, field, val)}
-                      onDelete={() => deletePrep(key)} />
-                  );
-                })
-              )}
+            <input autoFocus value={newTicker}
+              onChange={e=>setNewTicker(e.target.value.toUpperCase())}
+              onKeyDown={e => {
+                if (e.key === 'Enter') addTicker(addingFor.date, newTicker);
+                if (e.key === 'Escape') setAddingFor(null);
+              }}
+              placeholder="TSLA"
+              maxLength={6}
+              style={{
+                width:'100%', background: C.surface2, border:`1px solid ${C.border}`,
+                borderRadius: 4, color: C.text, padding:'8px 12px', fontSize: 16,
+                fontWeight: 700, outline:'none', fontFamily:'inherit',
+                textTransform:'uppercase', letterSpacing: '0.04em',
+              }}/>
+            <div style={{ display:'flex', justifyContent:'flex-end', gap: 6, marginTop: 12 }}>
+              <button onClick={()=>setAddingFor(null)} style={pillBtn(C)}>Cancel</button>
+              <button onClick={()=>addTicker(addingFor.date, newTicker)} style={{
+                background: 'oklch(58% 0.13 175 / 0.9)', border:'none', color: C.bg,
+                padding:'5px 14px', borderRadius: 3, fontSize: 12, fontWeight:700,
+                cursor:'pointer', fontFamily:'inherit',
+              }}>Add</button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* Detail modal */}
+      {openTicker && preps[window.PM_STORE.key(openTicker.date, openTicker.symbol)] && (
+        <window.PremarketModal
+          date={openTicker.date}
+          symbol={openTicker.symbol}
+          prep={preps[window.PM_STORE.key(openTicker.date, openTicker.symbol)]}
+          dayTrades={trades.filter(t => t.date === openTicker.date)}
+          onChange={(field, val) => updatePrep(openTicker.date, openTicker.symbol, field, val)}
+          onDelete={() => deletePrep(openTicker.date, openTicker.symbol)}
+          onClose={() => setOpenTicker(null)}
+          onPrev={onPrev}
+          onNext={onNext}
+        />
       )}
     </div>
   );
 }
 
-// Expose for CalendarDayModal sync
+// ── Small UI atoms ─────────────────────────────────────────────────────────
+function Stat({ label, value, tone }) {
+  const C = window.C;
+  const toneColor = {
+    pos: 'rgb(80,200,130)', neg: 'rgb(235,100,80)', warn: 'oklch(80% 0.13 60)',
+    mid: 'oklch(80% 0.10 100)',
+  }[tone] || C.text;
+  return (
+    <div style={{ display:'flex', alignItems:'baseline', gap: 5 }}>
+      <span style={{
+        fontSize: 10, color: C.muted, textTransform:'uppercase', letterSpacing:'0.08em',
+        fontWeight: 600,
+      }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 800, color: toneColor, fontVariantNumeric:'tabular-nums' }}>{value}</span>
+    </div>
+  );
+}
+
+const pillBtn = (C) => ({
+  background:'transparent', border:`1px solid ${C.border}`, color: C.text,
+  padding:'5px 12px', borderRadius: 3, fontSize: 11, fontWeight: 600,
+  cursor:'pointer', fontFamily:'inherit',
+});
+
+const iconBtn = (C, side) => ({
+  background:'transparent', border:`1px solid ${C.border}`, color: C.text,
+  width: 26, height: 26, borderRadius: side === 'left' ? '3px 0 0 3px' : '0 3px 3px 0',
+  cursor:'pointer', fontSize: 14, lineHeight: 1, fontFamily:'inherit',
+  marginLeft: side === 'right' ? -1 : 0,
+});
+
+// Expose for CalendarDayModal sync (same API as before)
 window.getPremarketPreps = (date) => {
   try {
     const all = JSON.parse(localStorage.getItem('premarket_preps') || '{}');
     return Object.values(all).filter(p => p.date === date);
   } catch { return []; }
 };
+
+Object.assign(window, { PremarketTab });
