@@ -170,6 +170,9 @@ window.BE_THRESHOLD = BE_THRESHOLD;
 })();
 
 // ── Data sync with server ─────────────────────────────────────────────────
+const API_BASE = location.hostname === 'localhost'
+  ? ''
+  : 'https://trading-dashboard-api.kenivljh.workers.dev';
 const SYNC_KEYS = new Set(['ibkr_trades','trade_journals','custom_setups','trade_plan_log','session_logs','start_bal','cash_flows','premarket_preps','custom_mindset','home_gs_layout']);
 const _lsSet = localStorage.setItem.bind(localStorage);
 const _lsRemove = localStorage.removeItem.bind(localStorage);
@@ -189,11 +192,11 @@ function scheduleSync() {
 async function pushToServer() {
   const payload = {};
   SYNC_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) payload[k] = v; });
-  try { await fetch('/data', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); } catch {}
+  try { await fetch(`${API_BASE}/data`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); } catch {}
 }
 async function pullFromServer() {
   try {
-    const res = await fetch('/data', { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API_BASE}/data`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return;
     const data = await res.json();
     if (Object.keys(data).length > 0) {
@@ -1495,7 +1498,7 @@ function App() {
     (async()=>{
       setSyncing(true);
       try {
-        const res = await fetch('/data', {signal:AbortSignal.timeout(3000)});
+        const res = await fetch(`${API_BASE}/data`, {signal:AbortSignal.timeout(3000)});
         if (res.ok) {
           const data = await res.json();
           if (Object.keys(data).length>0) {
