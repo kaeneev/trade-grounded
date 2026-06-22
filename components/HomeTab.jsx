@@ -9,7 +9,7 @@ const getC = () => window.C;
 const fmt$ = (v, digits=0) => { const abs=Math.abs(v); const s=abs>=1000?'$'+(abs/1000).toFixed(1)+'k':'$'+abs.toFixed(digits); return v<0?'-'+s:s; };
 const fmtSign = v => (v>=0?'+':'')+fmt$(v);
 const fmtFull = v => { const abs=Math.abs(v); const s='$'+abs.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return v<0?'-'+s:s; };
-const fmtPct  = v => v===null?'—':v.toFixed(1)+'%';
+const fmtPct  = v => (v===null||v===undefined||isNaN(v))?'—':v.toFixed(1)+'%';
 const pnlCol  = v => { const C=getC(); return v>BE?C.green:v<-BE?C.red:C.muted; };
 const wrCol   = v => { const C=getC(); return v>=40?C.green:v>=33?'#5ABCCC':C.red; };
 
@@ -504,6 +504,8 @@ function EquityWidget({trades, startBal}) {
   const [showMonthDrop, setShowMonthDrop] = useState(false);
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo]     = useState('');
+  const [zoomWindow, setZoomWindow] = useState(null); // {start,end} indices into filtered data | null
+  const zoomWindowRef = useRef(null);
 
   const sorted = useMemo(()=>[...trades].sort((a,b)=>a.date.localeCompare(b.date)),[trades]);
   const allEquity = useMemo(()=>{ let cum=startBal||0; return sorted.map(t=>{cum+=t.pnl;return{date:t.date,val:parseFloat(cum.toFixed(2))};});},[sorted,startBal]);
@@ -540,8 +542,12 @@ function EquityWidget({trades, startBal}) {
 
   const [statDisplay, setStatDisplay] = useState({value:'—',label:'Current balance',color:'#5ABCCC'});
 
+  // Reset zoom whenever the range or mode changes
+  useEffect(()=>{ setZoomWindow(null); zoomWindowRef.current=null; },[range,mode]);
+
   useEffect(()=>{
     if (!canvasRef.current||!allEquity.length) return;
+    zoomWindowRef.current=null; // clear any stale zoom on chart rebuild
     if (chartRef.current){chartRef.current.destroy();chartRef.current=null;}
     const data=filterEquity(range), base=getPerfBase(range), isPerf=mode==='performance';
     const vals=isPerf?data.map(e=>base?parseFloat(((e.val-base)/Math.abs(base)*100).toFixed(2)):0):data.map(e=>e.val);
@@ -605,9 +611,51 @@ function EquityWidget({trades, startBal}) {
       tip.style.left=left+'px';tip.style.top=Math.max(ca.top,py-30)+'px';
     };
     const onLeave=()=>{tip.style.display='none';hair.getContext('2d').clearRect(0,0,hair.width,hair.height);};
+    const onWheel=(evt)=>{
+      evt.preventDefault();
+      const total=data.length;
+      if(total<3||!chartRef.current?.chartArea)return;
+      const cur=zoomWindowRef.current??{start:0,end:total};
+      const curLen=cur.end-cur.start;
+      const rect=canvasRef.current.getBoundingClientRect();
+      const ca=chartRef.current.chartArea;
+      const xFrac=Math.max(0,Math.min(1,(evt.clientX-rect.left-ca.left)/(ca.right-ca.left)));
+      const zoomIn=evt.deltaY<0;
+      const factor=zoomIn?1/1.15:1.15;
+      let newLen=Math.round(curLen*factor);
+      newLen=Math.max(2,Math.min(total,newLen));
+      const pivot=cur.start+xFrac*curLen;
+      let newStart=Math.round(pivot-xFrac*newLen);
+      let newEnd=newStart+newLen;
+      if(newStart<0){newStart=0;newEnd=Math.min(total,newLen);}
+      if(newEnd>total){newEnd=total;newStart=Math.max(0,total-newLen);}
+      const next=(newStart<=0&&newEnd>=total)?null:{start:newStart,end:newEnd};
+      zoomWindowRef.current=next;
+      setZoomWindow(next);
+      // Update chart directly — no React rebuild needed
+      const vis=next?data.slice(next.start,next.end):data;
+      const newVals=isPerf?vis.map(e=>base?parseFloat(((e.val-base)/Math.abs(base)*100).toFixed(2)):0):vis.map(e=>e.val);
+      chartRef.current.data.labels=vis.map(e=>e.date);
+      chartRef.current.data.datasets[0].data=newVals;
+      if(!isPerf){
+        const last2=newVals[newVals.length-1]??0;
+        const c2=last2>=(startBal||0)?'rgb(93,184,120)':'rgb(224,100,80)';
+        chartRef.current.data.datasets[0].borderColor=c2;
+        chartRef.current.data.datasets[0].backgroundColor=c2==='rgb(93,184,120)'?'rgba(93,184,120,0.08)':'rgba(224,100,80,0.08)';
+      }
+      chartRef.current.update('none');
+      const lastV=newVals[newVals.length-1]??0;
+      const newC=lastV>=(isPerf?0:startBal||0)?'rgb(93,184,120)':'rgb(224,100,80)';
+      setStatDisplay({value:isPerf?`${lastV>=0?'+':''}${lastV.toFixed(2)}%`:fmtFull(vis[vis.length-1]?.val??0),label:isPerf?'Total return':'Current balance',color:newC});
+    };
     canvasRef.current.addEventListener('mousemove',onMove);
     canvasRef.current.addEventListener('mouseleave',onLeave);
-    return ()=>{canvasRef.current?.removeEventListener('mousemove',onMove);canvasRef.current?.removeEventListener('mouseleave',onLeave);};
+    canvasRef.current.addEventListener('wheel',onWheel,{passive:false});
+    return ()=>{
+      canvasRef.current?.removeEventListener('mousemove',onMove);
+      canvasRef.current?.removeEventListener('mouseleave',onLeave);
+      canvasRef.current?.removeEventListener('wheel',onWheel);
+    };
   },[allEquity,range,mode,customFrom,customTo]);
 
   const RANGES=['7D','14D','MTD','YTD','MAX','CUSTOM'];
@@ -626,6 +674,30 @@ function EquityWidget({trades, startBal}) {
         <div style={{fontSize:28,fontWeight:800,letterSpacing:'-0.02em',color:statDisplay.color,lineHeight:1}}>{statDisplay.value}</div>
         <div style={{fontSize:12,color:C.muted,marginTop:3}}>{statDisplay.label}</div>
       </div>
+      {zoomWindow&&(()=>{
+        const bd=filterEquity(range);
+        const fromDate=bd[zoomWindow.start]?.date;
+        const toDate=bd[Math.min(zoomWindow.end-1,bd.length-1)]?.date;
+        const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+        const resetZoom=()=>{
+          zoomWindowRef.current=null;setZoomWindow(null);
+          if(!chartRef.current)return;
+          const bd2=filterEquity(range),base2=getPerfBase(range),isP=mode==='performance';
+          const v2=isP?bd2.map(e=>base2?parseFloat(((e.val-base2)/Math.abs(base2)*100).toFixed(2)):0):bd2.map(e=>e.val);
+          chartRef.current.data.labels=bd2.map(e=>e.date);
+          chartRef.current.data.datasets[0].data=v2;
+          if(!isP){const l=v2[v2.length-1]??0;const c2=l>=(startBal||0)?'rgb(93,184,120)':'rgb(224,100,80)';chartRef.current.data.datasets[0].borderColor=c2;chartRef.current.data.datasets[0].backgroundColor=c2==='rgb(93,184,120)'?'rgba(93,184,120,0.08)':'rgba(224,100,80,0.08)';}
+          chartRef.current.update('none');
+          const lv=v2[v2.length-1]??0;const nc=lv>=(isP?0:startBal||0)?'rgb(93,184,120)':'rgb(224,100,80)';
+          setStatDisplay({value:isP?`${lv>=0?'+':''}${lv.toFixed(2)}%`:fmtFull(bd2[bd2.length-1]?.val??0),label:isP?'Total return':'Current balance',color:nc});
+        };
+        return(
+          <div style={{display:'flex',alignItems:'center',gap:10,padding:'2px 20px 4px',flexShrink:0}}>
+            <span style={{fontSize:11,color:C.muted,fontVariantNumeric:'tabular-nums'}}>{fmt(fromDate)} – {fmt(toDate)}</span>
+            <button onClick={resetZoom} style={{background:'none',border:'none',color:'#5ABCCC',fontSize:11,fontWeight:600,cursor:'pointer',fontFamily:'Barlow',padding:0,letterSpacing:'0.02em'}}>Reset zoom</button>
+          </div>
+        );
+      })()}
       <div style={{position:'relative',flex:1,minHeight:80,padding:'0 8px'}}>
         <canvas ref={canvasRef} style={{width:'100%',height:'100%',display:'block'}} />
       </div>
@@ -1081,9 +1153,21 @@ function GrowthWidget({trades}) {
 
   const saveFlows   = f => { setFlows(f); localStorage.setItem('cash_flows',JSON.stringify(f)); };
   const saveStartBal= v => { setStartBalState(v); localStorage.setItem('start_bal',String(v)); };
+
+  useEffect(()=>{
+    const onSync=()=>{
+      const sb=parseFloat(localStorage.getItem('start_bal'))||null;
+      setStartBalState(sb);
+      try{setFlows(JSON.parse(localStorage.getItem('cash_flows')||'[]'));}catch{}
+    };
+    window.addEventListener('dashboard:synced',onSync);
+    return ()=>window.removeEventListener('dashboard:synced',onSync);
+  },[]);
+
   const totalPnL    = useMemo(()=>trades.reduce((s,t)=>s+t.pnl,0),[trades]);
   const netDeposits = useMemo(()=>flows.reduce((s,f)=>s+(f.type==='deposit'?f.amount:-f.amount),0),[flows]);
   const currentBal  = startBal!=null?startBal+totalPnL+netDeposits:null;
+  const growthPct   = startBal?totalPnL/startBal*100:null;
 
   const addFlow = () => {
     const amount=parseFloat(cfAmount);
@@ -1113,8 +1197,13 @@ function GrowthWidget({trades}) {
       </button>
     }>
       <div style={{display:'flex',borderBottom:`1px solid ${C.border}`}}>
-        {[['Starting',fmtFull(startBal),C.muted],['Total P&L',fmtSign(totalPnL),pnlCol(totalPnL)],['Current',fmtFull(currentBal),currentBal>=startBal?C.green:C.red]].map(([label,val,col])=>(
-          <div key={label} style={{flex:1,padding:'12px 14px',borderRight:label!=='Current'?`1px solid ${C.border}`:'none'}}>
+        {[
+          ['Starting',  fmtFull(startBal),                                   C.muted],
+          ['Total P&L', fmtSign(totalPnL),                                   pnlCol(totalPnL)],
+          ['Current',   fmtFull(currentBal),                                 currentBal>=startBal?C.green:C.red],
+          ['Growth',    (growthPct>=0?'+':'')+growthPct.toFixed(2)+'%',      pnlCol(growthPct)],
+        ].map(([label,val,col])=>(
+          <div key={label} style={{flex:1,padding:'12px 14px',borderRight:label!=='Growth'?`1px solid ${C.border}`:'none'}}>
             <div style={{fontSize:9,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.08em',color:C.muted,marginBottom:5}}>{label}</div>
             <div style={{fontSize:18,fontWeight:800,color:col}}>{val}</div>
           </div>
@@ -1172,6 +1261,12 @@ function MindsetWidget() {
   const load=()=>{try{return JSON.parse(localStorage.getItem('custom_mindset'))||DEFAULT_MINDSET;}catch{return DEFAULT_MINDSET;}};
   const [data, setData]         = useState(load);
   const [editing, setEditing]   = useState(false);
+
+  useEffect(()=>{
+    const onSync=()=>setData(load());
+    window.addEventListener('dashboard:synced',onSync);
+    return ()=>window.removeEventListener('dashboard:synced',onSync);
+  },[]);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftItems, setDraftItems] = useState([]);
 
@@ -1426,17 +1521,6 @@ function HomeTab({trades, tweaks}) {
   // ── Desktop layout: GridStack ────────────────────────────────────────────────
   return (
     <div style={{flex:1,overflowY:'auto',overflowX:'hidden',position:'relative',background:C.bg}}>
-      {/* Reset layout button */}
-      <div style={{position:'sticky',top:0,zIndex:200,pointerEvents:'none',height:0,display:'flex',justifyContent:'flex-end'}}>
-        <button onClick={resetLayout}
-          style={{pointerEvents:'all',position:'relative',top:6,right:6,
-            background:C.surface2,border:`1px solid ${C.border}`,borderRadius:20,
-            color:C.muted,fontSize:10,fontWeight:600,padding:'3px 10px',
-            cursor:'pointer',fontFamily:'Barlow'}}>
-          ↺ Reset layout
-        </button>
-      </div>
-
       <div ref={containerRef} className="grid-stack" style={{minHeight:'100%'}} />
 
       {mounts && (

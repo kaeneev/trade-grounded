@@ -1,4 +1,5 @@
 # Local
+.claude/
 .DS_Store
 logs/
 *.log
@@ -13,3 +14,10 @@ node_modules/
 # Secrets — never commit these
 .env
 .env.local
+
+# Personal trade data — never commit these
+archive/
+real_trades.json
+premarket_preps.json
+inject_trades.js
+inject_journals.js

@@ -4,7 +4,7 @@
 // rest of the UI.
 
 const PM_SENTIMENTS = ['Bullish','Cautiously Bullish','Neutral','Cautiously Bearish','Bearish'];
-const PM_STRUCTURES = ['Bullish','Bearish','Neutral','Consolidation','Trending Up','Trending Down'];
+const PM_STRUCTURES = ['Bullish','Bearish','Neutral','Consolidation'];
 
 // Tonal sentiment palette — derived from the site's slate-blue chrome (hue 250,
 // low chroma) with a single cyan accent (#5ABCCC ≈ hue 200). All sentiments
@@ -58,9 +58,7 @@ const PM_SENT_STYLE = {
 
 const PM_STRUCT_STYLE = {
   'Bullish':       PM_SENT_STYLE['Bullish'],
-  'Trending Up':   PM_SENT_STYLE['Bullish'],
   'Bearish':       PM_SENT_STYLE['Bearish'],
-  'Trending Down': PM_SENT_STYLE['Bearish'],
   'Neutral':       PM_SENT_STYLE['Neutral'],
   'Consolidation':{
     bg:     _SENT_BG,

@@ -11,14 +11,36 @@ function SessionLogTab({ autoOpen, onAutoOpenDone }) {
   const { useState, useEffect, useMemo } = React;
   const C = window.C;
 
-  const [logs, setLogs] = useState(() => {
+  const readLogs = () => {
     try { return JSON.parse(localStorage.getItem('session_logs') || '[]').sort((a,b)=>b.date.localeCompare(a.date)); }
     catch { return []; }
-  });
+  };
+  const readPresession = () => {
+    try { return JSON.parse(localStorage.getItem('presession_logs') || '[]').sort((a,b)=>b.date.localeCompare(a.date)); }
+    catch { return []; }
+  };
+
+  const [logs, setLogs] = useState(readLogs);
+  const [psLogs, setPsLogs] = useState(readPresession);
   const [editDate, setEditDate] = useState('');
   const [editResult, setEditResult] = useState('yes');
   const [editChecks, setEditChecks] = useState([false,false,false,false]);
   const [showForm, setShowForm] = useState(false);
+  const [expandPs, setExpandPs] = useState(null); // date string of expanded presession card
+
+  // Re-read from localStorage when server data loads
+  useEffect(() => {
+    const onSync = () => { setLogs(readLogs()); setPsLogs(readPresession()); };
+    window.addEventListener('dashboard:synced', onSync);
+    return () => window.removeEventListener('dashboard:synced', onSync);
+  }, []);
+
+  // Re-read presession logs when one is saved
+  useEffect(() => {
+    const onPs = () => setPsLogs(readPresession());
+    window.addEventListener('presession:saved', onPs);
+    return () => window.removeEventListener('presession:saved', onPs);
+  }, []);
 
   // Auto-open at 10:29 PM SGT — triggered by parent App timer
   useEffect(()=>{
@@ -51,6 +73,12 @@ function SessionLogTab({ autoOpen, onAutoOpenDone }) {
 
   const removeLog = (date) => {
     saveLogs(logs.filter(l => l.date !== date));
+  };
+
+  const removePsLog = (date) => {
+    const next = psLogs.filter(l => l.date !== date);
+    setPsLogs(next);
+    localStorage.setItem('presession_logs', JSON.stringify(next));
   };
 
   // Stats
@@ -158,6 +186,114 @@ function SessionLogTab({ autoOpen, onAutoOpenDone }) {
           </div>
         </div>
       )}
+
+      {/* Pre-session checklist section */}
+      <div style={{...sectionStyle, marginBottom:24}}>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',borderBottom:`1px solid ${C.border}`}}>
+          <span style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',color:C.muted}}>Pre-session checklist</span>
+          <button
+            onClick={()=>window.dispatchEvent(new CustomEvent('dashboard:openPresession'))}
+            style={{background:C.accent,border:'none',color:C.surface,padding:'5px 14px',borderRadius:3,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'Barlow'}}>
+            + Run today's checklist
+          </button>
+        </div>
+        {psLogs.length === 0
+          ? <div style={{padding:'20px 16px',color:C.muted,fontSize:12}}>No pre-open gate entries yet. The gate opens automatically at 9:30 PM SGT.</div>
+          : psLogs.slice(0,10).map(ps => {
+              const d = new Date(ps.date+'T12:00:00');
+              const dateStr = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+              const isOpen = expandPs === ps.date;
+              const isGateFormat = !!ps.outcome;
+              const cleared = ps.outcome === 'cleared';
+
+              // legacy checklist-format entries
+              const psDone = ps.done ?? Object.values(ps.checks||{}).filter(Boolean).length;
+              const psTotal = ps.total ?? Object.keys(ps.checks||{}).length;
+              const allDone = psDone === psTotal;
+
+              const GATE_LABELS = { q1:'State — drained?', q2:'State — fill the night?', tells:'Tells — chase urge', prep:'Prep specs', frame:'Frame bound' };
+
+              return (
+                <div key={ps.date} style={{borderBottom:`1px solid ${C.border}`}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 16px'}}>
+                    <div onClick={()=>setExpandPs(isOpen ? null : ps.date)}
+                      style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer',flex:1}}>
+                      <span style={{fontSize:12,color:C.muted}}>{dateStr}</span>
+                      {isGateFormat ? (
+                        <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:10,
+                          background: cleared?'rgba(93,184,120,0.12)':'rgba(224,100,80,0.10)',
+                          color: cleared?'rgb(93,184,120)':'rgb(224,100,80)'}}>
+                          {cleared ? '✓ Cleared' : '✕ Stood down'}
+                        </span>
+                      ) : (
+                        <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:10,
+                          background: allDone?'rgba(93,184,120,0.12)':'rgba(224,100,80,0.10)',
+                          color: allDone?'rgb(93,184,120)':'rgb(224,100,80)'}}>
+                          {psDone}/{psTotal} complete
+                        </span>
+                      )}
+                      {ps.score > 0 && (() => {
+                        const sc = ['','Terrible','Poor','Neutral','Good','Excellent'][ps.score];
+                        const col = ['','rgb(224,100,80)','rgb(220,130,60)','rgb(160,150,80)','rgb(100,180,120)','rgb(93,184,120)'][ps.score];
+                        return <span style={{fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:10,background:'rgba(255,255,255,0.05)',color:col}}>{ps.score}/5 · {sc}</span>;
+                      })()}
+                    </div>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      <span onClick={()=>setExpandPs(isOpen ? null : ps.date)} style={{fontSize:11,color:C.muted,cursor:'pointer'}}>{isOpen?'▲':'▼'}</span>
+                      <button onClick={()=>removePsLog(ps.date)} style={{background:'none',border:'none',color:C.border,cursor:'pointer',fontSize:13,padding:'2px 4px',borderRadius:3,lineHeight:1}} title="Delete">✕</button>
+                    </div>
+                  </div>
+                  {isOpen && (
+                    <div style={{padding:'0 16px 14px',display:'flex',flexDirection:'column',gap:6}}>
+                      {ps.notes && (
+                        <div style={{fontSize:11,color:C.muted,fontStyle:'italic',padding:'6px 10px',background:C.surface2,borderRadius:3,marginBottom:4,lineHeight:1.5}}>
+                          "{ps.notes}"
+                        </div>
+                      )}
+                      {isGateFormat ? (
+                        <>
+                          {!cleared && (
+                            <div style={{fontSize:11,color:'rgb(224,100,80)',fontFamily:'monospace',padding:'6px 10px',background:'rgba(224,100,80,0.08)',borderRadius:3,marginBottom:4}}>
+                              Red gate — stood down at: {Object.entries(GATE_LABELS).find(([k])=>ps[k]==='red')?.[1] || '—'}
+                            </div>
+                          )}
+                          {Object.entries(GATE_LABELS).map(([key,label])=>{
+                            const v = ps[key];
+                            if (v === undefined) return null;
+                            const ok = v === 'ok';
+                            return (
+                              <div key={key} style={{display:'flex',gap:8,alignItems:'center',fontSize:11,color:ok?C.text:C.muted}}>
+                                <span style={{color:ok?'rgb(93,184,120)':'rgb(224,100,80)',fontSize:12}}>{ok?'✓':'✕'}</span>
+                                <span>{label}</span>
+                              </div>
+                            );
+                          })}
+                          {ps.specs && (ps.specs.t || ps.specs.dir || ps.specs.risk) && (
+                            <div style={{fontSize:11,color:C.muted,padding:'6px 10px',background:C.surface2,borderRadius:3,marginTop:4,lineHeight:1.6,fontFamily:'monospace'}}>
+                              {ps.specs.t && <div>Setup: {ps.specs.t}</div>}
+                              {ps.specs.dir && <div>Direction: {ps.specs.dir}</div>}
+                              {ps.specs.risk && <div>Risk: {ps.specs.risk}</div>}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        Object.entries(ps.checks||{}).map(([id,val])=>{
+                          const item = (window.PS_ITEMS||[]).find(i=>i.id===id);
+                          return (
+                            <div key={id} style={{display:'flex',gap:8,alignItems:'center',fontSize:11,color:val?C.text:C.muted}}>
+                              <span style={{color:val?'rgb(93,184,120)':C.border,fontSize:12}}>{val?'✓':'·'}</span>
+                              <span>{item?.title||id}</span>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+        }
+      </div>
 
       {/* Log session form */}
       <div style={sectionStyle}>

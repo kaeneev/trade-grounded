@@ -256,12 +256,6 @@ function PremarketModal({ date, symbol, prep, dayTrades, onChange, onDelete, onC
               palette={window.PM_SENT_STYLE}
               onChange={v=>onChange('sentiment', v)} />
           </div>
-          <div style={propRow}>
-            <span style={labelStyle}>📍 Key Levels</span>
-            <HoverInput value={prep.keyLevels}
-              onChange={e=>onChange('keyLevels', e.target.value)}
-              placeholder="PDH 472.10 · PDL 467.30 · ATH 478" />
-          </div>
         </div>
 
         {/* Gameplan section */}

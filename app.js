@@ -6,64 +6,140 @@
 
 // On localhost use the relative Python server; everywhere else use the
 // deployed Worker. Update this URL after running: wrangler deploy
-const API_BASE = location.hostname === 'localhost'
-  ? ''
-  : 'https://trading-dashboard-api.kenivljh.workers.dev';
+// Always use the cloud Worker as the single source of truth — this keeps
+// localhost:8080 and the Cloudflare URL in sync with each other.
+const API_BASE = 'https://trading-dashboard-api.kenivljh.workers.dev';
 
 const SYNC_KEYS = new Set([
   'ibkr_trades', 'trade_journals', 'custom_setups',
   'trade_plan_log', 'session_logs', 'start_bal',
   'trading_rules_shown', 'trading_review_shown', 'cash_flows',
   'home_grid_layout', 'stats_layout', 'custom_mindset',
+  'premarket_preps', '_lastModified',
 ]);
 
 // Keep originals before we override
 const _lsSet    = localStorage.setItem.bind(localStorage);
 const _lsRemove = localStorage.removeItem.bind(localStorage);
 let   _syncTimer = null;
+let   _dirty     = false;   // true whenever a SYNC_KEY changed but push hasn't confirmed yet
 
 localStorage.setItem = function(key, value) {
   _lsSet(key, value);
-  if (SYNC_KEYS.has(key)) _scheduleSync();
+  if (SYNC_KEYS.has(key)) { _dirty = true; _scheduleSync(); }
 };
 localStorage.removeItem = function(key) {
   _lsRemove(key);
-  if (SYNC_KEYS.has(key)) _scheduleSync();
+  if (SYNC_KEYS.has(key)) { _dirty = true; _scheduleSync(); }
 };
 
 function _scheduleSync() {
   clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(_pushToServer, 400); // debounce: batch rapid saves
+  _syncTimer = setTimeout(_pushToServer, 200); // debounce: 200ms — fast enough to beat a refresh
 }
 
-async function _pushToServer() {
+function _buildPayload() {
   const payload = {};
   SYNC_KEYS.forEach(k => {
     const v = localStorage.getItem(k);
     if (v !== null) payload[k] = v;
   });
+  return payload;
+}
+
+function _setSyncBadge(state) {
+  // state: 'saving' | 'saved' | 'error'
+  let badge = document.getElementById('_syncBadge');
+  if (!badge) {
+    badge = document.createElement('div');
+    badge.id = '_syncBadge';
+    Object.assign(badge.style, {
+      position:'fixed', bottom:'12px', right:'12px', zIndex:99999,
+      padding:'4px 10px', borderRadius:'6px', fontSize:'11px',
+      fontFamily:'monospace', pointerEvents:'none', transition:'opacity 0.4s',
+    });
+    document.body.appendChild(badge);
+  }
+  const cfg = {
+    saving: { text:'⏳ saving…', bg:'#444', color:'#fff' },
+    saved:  { text:'✓ saved',   bg:'#2a6', color:'#fff' },
+    error:  { text:'✗ sync failed', bg:'#c44', color:'#fff' },
+  }[state];
+  badge.textContent = cfg.text;
+  badge.style.background = cfg.bg;
+  badge.style.color = cfg.color;
+  badge.style.opacity = '1';
+  if (state !== 'saving') setTimeout(() => { badge.style.opacity = '0'; }, 3000);
+}
+
+async function _pushToServer() {
+  clearTimeout(_syncTimer);
+  _syncTimer = null;
+  // Stamp localStorage with current time BEFORE building the payload so the
+  // timestamp is included in the push and survives into KV.
+  _lsSet('_lastModified', Date.now().toString());
+  _setSyncBadge('saving');
   try {
-    await fetch(`${API_BASE}/data`, {
+    const res = await fetch(`${API_BASE}/data`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(_buildPayload()),
     });
-  } catch(e) { /* offline — localStorage copy still intact */ }
+    if (res.ok) { _dirty = false; _setSyncBadge('saved'); }
+    else _setSyncBadge('error');
+  } catch(e) {
+    _setSyncBadge('error');
+  }
 }
+
+// Flush any pending sync before the page unloads (refresh, close, navigate).
+// sendBeacon is limited to 64KB; our payload is ~500KB so we use a synchronous
+// XHR instead — deprecated but still supported in all browsers for beforeunload.
+window.addEventListener('beforeunload', () => {
+  // Send if there's a pending debounce timer OR if a push started but the
+  // async fetch may have been aborted (_dirty is still true after _pushToServer
+  // set _syncTimer=null but before it got its response).
+  if (!_dirty && _syncTimer === null) return;
+  clearTimeout(_syncTimer);
+  _syncTimer = null;
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/data`, false); // false = synchronous
+    // text/plain is a CORS-safelisted type — no preflight needed, works during teardown
+    xhr.setRequestHeader('Content-Type', 'text/plain');
+    xhr.send(JSON.stringify(_buildPayload()));
+  } catch(e) {}
+});
 
 async function _pullFromServer() {
   try {
-    const res = await fetch(`${API_BASE}/data`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${API_BASE}/data`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return;
     const data = await res.json();
-    if (Object.keys(data).length > 0) {
-      // Server has data — write it into localStorage (shared state wins)
+    if (Object.keys(data).length === 0) {
+      // KV is empty — seed it from localStorage (first run or server wipe).
+      _pushToServer();
+      return;
+    }
+    const localTs = parseInt(localStorage.getItem('_lastModified') || '0');
+    const kvTs    = parseInt(data['_lastModified']                  || '0');
+
+    if (kvTs > localTs && localTs > 0) {
+      // KV is definitively newer AND local has a known timestamp
+      // (i.e. this browser has synced before). Safe to pull.
       SYNC_KEYS.forEach(k => {
         if (data[k] !== undefined) _lsSet(k, data[k]);
       });
+      // Notify components so they re-read from localStorage.
+      // Without this, React state is stale — edits spread from old state
+      // and silently overwrite the data we just pulled.
+      window.dispatchEvent(new CustomEvent('dashboard:synced'));
     } else {
-      // Server is empty (first run) — push existing localStorage up so
-      // all devices get the data immediately on next load
+      // Either:
+      //   a) localTs = 0  → this browser has never synced, so we don't know
+      //      how old local data is. Push it rather than blindly overwriting it.
+      //   b) localTs >= kvTs → local is newer or equal — trust local.
+      // Either way, push local to KV so they stay in sync.
       _pushToServer();
     }
   } catch(e) { /* server unreachable — use whatever is in localStorage */ }

@@ -285,10 +285,14 @@ function WeekView({ anchorDate, preps, trades, today, onOpenTicker, onAddTicker 
 }
 
 // ── TODAY / DAY VIEW — Option B (Notion-style row table) ───────────────────
-function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDate }) {
+function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDate, onSavePreps, onToggleTopWatch }) {
   const C = window.C;
   const dPreps = Object.values(preps).filter(p => p.date === date)
-    .sort((a,b)=>a.symbol.localeCompare(b.symbol));
+    .sort((a,b) => {
+      if (a.topWatch && !b.topWatch) return -1;
+      if (!a.topWatch && b.topWatch) return 1;
+      return a.symbol.localeCompare(b.symbol);
+    });
   const dTrades = trades.filter(t => t.date === date);
   const dayPnl = dTrades.reduce((s,t)=>s+t.pnl,0);
   const planned = new Set(dPreps.map(p => p.symbol));
@@ -299,6 +303,41 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
   const label = d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
   const weekCells = window.PM.weekCells(d);
   const today = window.PM.iso(new Date());
+
+  const SUMMARY_KEY = `${date}|__summary__`;
+  const [summary, setSummary] = React.useState(() => preps[SUMMARY_KEY]?.text || '');
+  const [summaryEditing, setSummaryEditing] = React.useState(false);
+
+  // Sync summary when date changes or preps reload
+  React.useEffect(() => {
+    setSummary(preps[SUMMARY_KEY]?.text || '');
+    setSummaryEditing(false);
+  }, [date, SUMMARY_KEY]);
+
+  const saveSummary = (text) => {
+    if (!onSavePreps) return;
+    const next = { ...preps, [SUMMARY_KEY]: { text } };
+    onSavePreps(next);
+    setSummary(text);
+    setSummaryEditing(false);
+  };
+
+  const autoGenerate = () => {
+    if (!dPreps.length) return;
+    const lines = dPreps.map(p => {
+      const parts = [p.symbol];
+      if (p.sentiment) parts.push(p.sentiment);
+      if (p.structure1D || p.structure1H || p.structure15m) {
+        const tf = [p.structure1D && `1D:${p.structure1D}`, p.structure1H && `1H:${p.structure1H}`, p.structure15m && `15m:${p.structure15m}`].filter(Boolean).join(' · ');
+        parts.push(tf);
+      }
+      if (p.gameplan) parts.push(p.gameplan);
+      return parts.join(' — ');
+    });
+    const generated = lines.join('\n');
+    setSummary(generated);
+    setSummaryEditing(true);
+  };
 
   return (
     <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
@@ -409,7 +448,9 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
                 <div key={prep.symbol}
                   onClick={() => onOpenTicker(date, prep.symbol)}
                   style={{
-                    background:C.surface, padding:'20px 24px',
+                    background: prep.topWatch ? 'oklch(18% 0.025 60 / 0.6)' : C.surface,
+                    borderLeft: prep.topWatch ? '3px solid #FFC832' : '3px solid transparent',
+                    padding:'20px 24px',
                     display:'grid',
                     gridTemplateColumns:'200px 190px 1fr 140px',
                     gap:20, alignItems:'flex-start',
@@ -419,12 +460,27 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
                   onMouseEnter={e=>e.currentTarget.style.filter='brightness(1.08)'}
                   onMouseLeave={e=>e.currentTarget.style.filter=''}>
 
-                  {/* Col 1: logo + ticker */}
+                  {/* Col 1: logo + ticker + top-watch toggle */}
                   <div style={{ display:'flex', alignItems:'center', gap:12 }}>
                     <window.TickerLogo symbol={prep.symbol} size={28} />
-                    <span style={{ fontSize:20, fontWeight:800, color:C.text, letterSpacing:'0.01em' }}>
-                      {prep.symbol}
-                    </span>
+                    <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+                      <span style={{ fontSize:20, fontWeight:800, color:C.text, letterSpacing:'0.01em' }}>
+                        {prep.symbol}
+                      </span>
+                      <button
+                        onClick={e => { e.stopPropagation(); onToggleTopWatch && onToggleTopWatch(date, prep.symbol); }}
+                        style={{
+                          background: prep.topWatch ? 'rgba(255,200,50,.12)' : 'transparent',
+                          border: `1px solid ${prep.topWatch ? 'rgba(255,200,50,.5)' : C.border}`,
+                          color: prep.topWatch ? '#FFC832' : C.dim || C.muted,
+                          borderRadius: 4, padding: '1px 7px', fontSize: 10, fontWeight: 700,
+                          letterSpacing: '0.08em', textTransform: 'uppercase',
+                          cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.15s',
+                          alignSelf: 'flex-start',
+                        }}>
+                        {prep.topWatch ? '★ Top watch' : '☆ Top watch'}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Col 2: sentiment dot + label + structure chips */}
@@ -448,7 +504,7 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
                     )}
                   </div>
 
-                  {/* Col 3: gameplan + key levels */}
+                  {/* Col 3: gameplan */}
                   <div style={{ display:'flex', flexDirection:'column', gap:8, paddingTop:2 }}>
                     {prep.gameplan ? (
                       <div style={{
@@ -458,12 +514,6 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
                       }}>{prep.gameplan}</div>
                     ) : (
                       <span style={{ fontSize:15, color:C.dim, fontStyle:'italic' }}>No gameplan</span>
-                    )}
-                    {prep.keyLevels && (
-                      <div style={{ fontSize:12.5, color:C.muted, lineHeight:1.4 }}>
-                        <span style={{ color:C.dim, fontWeight:600, marginRight:5 }}>Levels:</span>
-                        {prep.keyLevels}
-                      </div>
                     )}
                   </div>
 
@@ -513,6 +563,89 @@ function TodayView({ date, preps, trades, onOpenTicker, onAddTicker, onChangeDat
           </div>
         )}
       </div>
+
+      {/* Day summary */}
+      {onSavePreps && (
+        <div style={{
+          borderTop:`1px solid ${C.border}`, flexShrink:0,
+          padding:'14px 24px', background:C.surface,
+        }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: summaryEditing || summary ? 10 : 0 }}>
+            <span style={{ fontSize:10, fontWeight:700, letterSpacing:'0.1em', textTransform:'uppercase', color:C.muted }}>
+              Day summary
+            </span>
+            {!summaryEditing && (
+              <>
+                <button onClick={() => { setSummaryEditing(true); }} style={{
+                  background:'transparent', border:`1px solid ${C.border}`, color:C.muted,
+                  padding:'2px 9px', borderRadius:3, fontSize:10, cursor:'pointer', fontFamily:'inherit',
+                }}>{summary ? 'Edit' : '+ Write'}</button>
+                {!summary && dPreps.length > 0 && (
+                  <button onClick={autoGenerate} style={{
+                    background:'transparent', border:`1px solid ${C.border}`, color:'oklch(72% 0.13 195)',
+                    padding:'2px 9px', borderRadius:3, fontSize:10, cursor:'pointer', fontFamily:'inherit',
+                  }}>⚡ Auto-generate</button>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Read mode */}
+          {!summaryEditing && summary && (
+            <div
+              onClick={() => setSummaryEditing(true)}
+              style={{
+                fontSize:13, color:C.text, lineHeight:1.65, whiteSpace:'pre-wrap',
+                cursor:'text', padding:'10px 12px',
+                background:C.surface2, border:`1px solid ${C.border}`, borderRadius:4,
+              }}>
+              {summary}
+            </div>
+          )}
+
+          {/* Edit mode */}
+          {summaryEditing && (
+            <div>
+              <textarea
+                autoFocus
+                value={summary}
+                onChange={e => setSummary(e.target.value)}
+                rows={4}
+                placeholder="Overall read for the day — market context, key themes, what you're watching and why…"
+                style={{
+                  width:'100%', background:C.surface2, border:`1px solid ${C.border}`,
+                  color:C.text, borderRadius:4, padding:'10px 12px', fontSize:13,
+                  fontFamily:'inherit', resize:'vertical', outline:'none',
+                  boxSizing:'border-box', lineHeight:1.65,
+                }}
+              />
+              <div style={{ display:'flex', gap:8, marginTop:8 }}>
+                <button onClick={() => saveSummary(summary)} style={{
+                  background:'oklch(72% 0.13 195)', color:'#fff', border:'none',
+                  borderRadius:4, padding:'6px 16px', fontSize:12, fontWeight:700,
+                  cursor:'pointer', fontFamily:'inherit',
+                }}>Save</button>
+                {dPreps.length > 0 && (
+                  <button onClick={autoGenerate} style={{
+                    background:'transparent', border:`1px solid ${C.border}`, color:'oklch(72% 0.13 195)',
+                    borderRadius:4, padding:'6px 12px', fontSize:12, cursor:'pointer', fontFamily:'inherit',
+                  }}>⚡ Re-generate</button>
+                )}
+                <button onClick={() => { setSummaryEditing(false); setSummary(preps[SUMMARY_KEY]?.text || ''); }} style={{
+                  background:'transparent', border:`1px solid ${C.border}`, color:C.muted,
+                  borderRadius:4, padding:'6px 12px', fontSize:12, cursor:'pointer', fontFamily:'inherit',
+                }}>Cancel</button>
+                {summary && (
+                  <button onClick={() => saveSummary('')} style={{
+                    background:'transparent', border:'none', color:C.dim || C.muted,
+                    fontSize:11, cursor:'pointer', fontFamily:'inherit', marginLeft:'auto', opacity:0.6,
+                  }}>Clear</button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

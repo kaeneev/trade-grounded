@@ -16,6 +16,13 @@ function PremarketTab({ trades }) {
     } catch { return new Date(); }
   });
 
+  // Re-read from localStorage when KV pull completes
+  useEffect(() => {
+    const onSync = () => setPreps(window.PM_STORE.load());
+    window.addEventListener('dashboard:synced', onSync);
+    return () => window.removeEventListener('dashboard:synced', onSync);
+  }, []);
+
   // Modal state
   const [openTicker, setOpenTicker] = useState(null); // { date, symbol }
   const [importResult, setImportResult] = useState(null);
@@ -333,6 +340,8 @@ function PremarketTab({ trades }) {
           onOpenTicker={(date, symbol) => setOpenTicker({ date, symbol })}
           onAddTicker={(date, sym) => sym ? addTicker(date, sym) : setAddingFor({ date })}
           onChangeDate={(d) => setAnchor(PM.fromISO(d))}
+          onSavePreps={savePreps}
+          onToggleTopWatch={(date, symbol) => updatePrep(date, symbol, 'topWatch', !preps[window.PM_STORE.key(date, symbol)]?.topWatch)}
         />
       )}
 

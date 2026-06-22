@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Trade Responsibly</title>
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Stay Grounded v2</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack.min.css">
 <script src="https://cdn.jsdelivr.net/npm/gridstack@10.3.1/dist/gridstack-all.js"></script>
@@ -20,6 +23,7 @@
 <script type="text/babel" src="components/PremarketModal.jsx"></script>
 <script type="text/babel" src="components/PremarketViews.jsx"></script>
 <script type="text/babel" src="components/PremarketTab.jsx"></script>
+<script type="text/babel" src="components/Phase2Tab.jsx"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: oklch(10% 0.012 250); color: oklch(93% 0.005 250); font-family: 'Barlow', 'Helvetica Neue', Helvetica, sans-serif; font-size: 14px; line-height: 1.4; overflow: hidden; }
@@ -117,7 +121,6 @@ window.BE_THRESHOLD = BE_THRESHOLD;
   try {
     const xhr = new XMLHttpRequest();
     xhr.open('GET', 'data.json?v=' + Date.now(), false); // sync
-    xhr.timeout = 1000;
     xhr.send();
     if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText[0] === '{') {
       const d = JSON.parse(xhr.responseText);
@@ -156,8 +159,8 @@ window.BE_THRESHOLD = BE_THRESHOLD;
 })();
 
 (function injectRealData() {
-  // Only inject if localStorage is STILL empty after data.json load
-  if (!localStorage.getItem('ibkr_trades') || localStorage.getItem('ibkr_trades') === 'null') {
+  // Chapter 1 snapshot — disabled for chapter 2 fresh start
+  if (false) {
     const d = {"trades":[{"id":"2026-01-07-PLTR  260109C00180000-20260107101049","date":"2026-01-07","openTime":"10:10:49","symbol":"PLTR","desc":"PLTR C 180 (260109)","side":"long","qty":10,"entryPrice":3.034,"exitPrice":3.589,"fees":17.18,"pnl":537.82,"stopLoss":null},{"id":"2026-01-08-AMD   260109P00207500-20260108094157","date":"2026-01-08","openTime":"09:41:57","symbol":"AMD","desc":"AMD P 207.5 (260109)","side":"short","qty":5,"entryPrice":2.32,"exitPrice":2.956,"fees":9.54,"pnl":308.46,"stopLoss":null},{"id":"2026-01-09-AMD   260109P00205000-20260109094431","date":"2026-01-09","openTime":"09:44:31","symbol":"AMD","desc":"AMD P 205 (260109)","side":"short","qty":3,"entryPrice":1.25,"exitPrice":1.25,"fees":2.98,"pnl":-2.98,"stopLoss":null},{"id":"2026-01-09-AMD   260109P00205000-20260109100624","date":"2026-01-09","openTime":"10:06:24","symbol":"AMD","desc":"AMD P 205 (260109)","side":"short","qty":3,"entryPrice":1.65,"exitPrice":1.73,"fees":4.96,"pnl":19.04,"stopLoss":null},{"id":"2026-01-09-TSLA  260109C00442500-20260109102212","date":"2026-01-09","openTime":"10:22:12","symbol":"TSLA","desc":"TSLA C 442.5 (260109)","side":"long","qty":3,"entryPrice":1.85,"exitPrice":1.6367,"fees":4.98,"pnl":-68.98,"stopLoss":null},{"id":"2026-01-12-PLTR  260116C00182500-20260112094255","date":"2026-01-12","openTime":"09:42:55","symbol":"PLTR","desc":"PLTR C 182.5 (260116)","side":"long","qty":5,"entryPrice":3.53,"exitPrice":3.174,"fees":8.4,"pnl":-186.4,"stopLoss":null},{"id":"2026-01-13-AMD   260116C00220000-20260113094144","date":"2026-01-13","openTime":"09:41:44","symbol":"AMD","desc":"AMD C 220 (260116)","side":"long","qty":4,"entryPrice":5.45,"exitPrice":4.8275,"fees":6.49,"pnl":-255.49,"stopLoss":null},{"id":"2026-01-13-PLTR  260116P00175000-20260113104911","date":"2026-01-13","openTime":"10:49:11","symbol":"PLTR","desc":"PLTR P 175 (260116)","side":"short","qty":6,"entryPrice":2.92,"exitPrice":2.6,"fees":9.16,"pnl":-201.16,"stopLoss":null},{"id":"2026-01-13-TSLA  260116C00452500-20260113105832","date":"2026-01-13","openTime":"10:58:32","symbol":"TSLA","desc":"TSLA C 452.5 (260116)","side":"long","qty":3,"entryPrice":6.56,"exitPrice":6.06,"fees":4.38,"pnl":-154.38,"stopLoss":null},{"id":"2026-01-14-NVDA  260116P00181000-20260114094155","date":"2026-01-14","openTime":"09:41:55","symbol":"NVDA","desc":"NVDA P 181 (260116)","side":"short","qty":6,"entryPrice":1.97,"exitPrice":1.64,"fees":9.59,"pnl":-207.59,"stopLoss":null},{"id":"2026-01-14-NVDA  260116P00181000-20260114095354","date":"2026-01-14","openTime":"09:53:54","symbol":"NVDA","desc":"NVDA P 181 (260116)","side":"short","qty":10,"entryPrice":1.996,"exitPrice":2.134,"fees":18.31,"pnl":119.69,"stopLoss":null},{"id":"2026-01-15-NVDA  260116C00188000-20260115094003","date":"2026-01-15","openTime":"09:40:03","symbol":"NVDA","desc":"NVDA C 188 (260116)","side":"long","qty":6,"entryPrice":1.49,"exitPrice":1.8,"fees":10.39,"pnl":175.61,"stopLoss":null},{"id":"2026-01-16-PLTR  260116P00175000-20260116101132","date":"2026-01-16","openTime":"10:11:32","symbol":"PLTR","desc":"PLTR P 175 (260116)","side":"short","qty":3,"entryPrice":1.9,"exitPrice":2.8033,"fees":5.73,"pnl":265.27,"stopLoss":null},{"id":"2026-01-16-TSLA  260116P00440000-20260116103312","date":"2026-01-16","openTime":"10:33:12","symbol":"TSLA","desc":"TSLA P 440 (260116)","side":"short","qty":3,"entryPrice":4.59,"exitPrice":3.88,"fees":4.39,"pnl":-217.39,"stopLoss":null},{"id":"2026-01-16-TSLA  260116P00440000-20260116103622","date":"2026-01-16","openTime":"10:36:22","symbol":"TSLA","desc":"TSLA P 440 (260116)","side":"short","qty":4,"entryPrice":4.7225,"exitPrice":5.025,"fees":6.88,"pnl":114.12,"stopLoss":null},{"id":"2026-01-21-AMD   260123C00240000-20260121094619","date":"2026-01-21","openTime":"09:46:19","symbol":"AMD","desc":"AMD C 240 (260123)","side":"long","qty":4,"entryPrice":5.47,"exitPrice":7.8575,"fees":7.65,"pnl":947.35,"stopLoss":null},{"id":"2026-01-23-AMD   260123C00265000-20260123095134","date":"2026-01-23","openTime":"09:51:34","symbol":"AMD","desc":"AMD C 265 (260123)","side":"long","qty":3,"entryPrice":2.11,"exitPrice":1.47,"fees":5.95,"pnl":-197.95,"stopLoss":null},{"id":"2026-01-23-AMD   260123C00265000-20260123095629","date":"2026-01-23","openTime":"09:56:29","symbol":"AMD","desc":"AMD C 265 (260123)","side":"long","qty":3,"entryPrice":1.86,"exitPrice":1.14,"fees":4.38,"pnl":-220.38,"stopLoss":null},{"id":"2026-01-23-AMD   260123C00265000-20260123100655","date":"2026-01-23","openTime":"10:06:55","symbol":"AMD","desc":"AMD C 265 (260123)","side":"long","qty":4,"entryPrice":2.4725,"exitPrice":1.6475,"fees":6.87,"pnl":-336.87,"stopLoss":null},{"id":"2026-01-26-PLTR  260130C00170000-20260126094356","date":"2026-01-26","openTime":"09:43:56","symbol":"PLTR","desc":"PLTR C 170 (260130)","side":"long","qty":8,"entryPrice":3.87,"exitPrice":3.675,"fees":12.21,"pnl":-168.21,"stopLoss":null},{"id":"2026-01-27-GOOG  260130C00340000-20260127095401","date":"2026-01-27","openTime":"09:54:01","symbol":"GOOG","desc":"GOOG C 340 (260130)","side":"long","qty":6,"entryPrice":3.19,"exitPrice":3.34,"fees":10.31,"pnl":79.69,"stopLoss":null},{"id":"2026-01-28-PLTR  260130P00160000-20260128093626","date":"2026-01-28","openTime":"09:36:26","symbol":"PLTR","desc":"PLTR P 160 (260130)","side":"short","qty":3,"entryPrice":2.3,"exitPrice":1.96,"fees":4.58,"pnl":-106.58,"stopLoss":null},{"id":"2026-01-28-PLTR  260130P00160000-20260128094445","date":"2026-01-28","openTime":"09:44:45","symbol":"PLTR","desc":"PLTR P 160 (260130)","side":"short","qty":6,"entryPrice":2.18,"exitPrice":1.85,"fees":11.78,"pnl":-209.78,"stopLoss":null},{"id":"2026-01-29-PLTR  260130P00150000-20260129094112","date":"2026-01-29","openTime":"09:41:12","symbol":"PLTR","desc":"PLTR P 150 (260130)","side":"short","qty":6,"entryPrice":1.9,"exitPrice":1.48,"fees":6.38,"pnl":-258.38,"stopLoss":null},{"id":"2026-01-29-PLTR  260130P00150000-20260129095241","date":"2026-01-29","openTime":"09:52:41","symbol":"PLTR","desc":"PLTR P 150 (260130)","side":"short","qty":6,"entryPrice":2.14,"exitPrice":2.9717,"fees":7.55,"pnl":491.45,"stopLoss":null},{"id":"2026-02-02-GOOG  260206C00340000-20260202095323","date":"2026-02-02","openTime":"09:53:23","symbol":"GOOG","desc":"GOOG C 340 (260206)","side":"long","qty":5,"entryPrice":10.03,"exitPrice":11.024,"fees":10.09,"pnl":486.91,"stopLoss":null},{"id":"2026-02-03-PLTR  260206P00155000-20260203094228","date":"2026-02-03","openTime":"09:42:28","symbol":"PLTR","desc":"PLTR P 155 (260206)","side":"short","qty":6,"entryPrice":3.41,"exitPrice":3.96,"fees":10.71,"pnl":319.29,"stopLoss":null},{"id":"2026-02-04-NVDA  260206P00177500-20260204100205","date":"2026-02-04","openTime":"10:02:05","symbol":"NVDA","desc":"NVDA P 177.5 (260206)","side":"short","qty":8,"entryPrice":3.42,"exitPrice":2.87,"fees":12.21,"pnl":-452.21,"stopLoss":null},{"id":"2026-02-05-TSLA  260209P00397500-20260205095231","date":"2026-02-05","openTime":"09:52:31","symbol":"TSLA","desc":"TSLA P 397.5 (260209)","side":"short","qty":4,"entryPrice":8.65,"exitPrice":10.2925,"fees":7.65,"pnl":649.35,"stopLoss":null},{"id":"2026-02-06-AMD   260213C00205000-20260206094731","date":"2026-02-06","openTime":"09:47:31","symbol":"AMD","desc":"AMD C 205 (260213)","side":"long","qty":5,"entryPrice":7.26,"exitPrice":7.046,"fees":8.03,"pnl":-115.03,"stopLoss":null},{"id":"2026-02-06-AMD   260213C00205000-20260206101130","date":"2026-02-06","openTime":"10:11:30","symbol":"AMD","desc":"AMD C 205 (260213)","side":"long","qty":5,"entryPrice":7.12,"exitPrice":6.55,"fees":7.65,"pnl":-292.65,"stopLoss":null},{"id":"2026-02-09-AMD   260213C00215000-20260209094558","date":"2026-02-09","openTime":"09:45:58","symbol":"AMD","desc":"AMD C 215 (260213)","side":"long","qty":5,"entryPrice":4.45,"exitPrice":5.432,"fees":10.08,"pnl":480.92,"stopLoss":null},{"id":"2026-02-10-TSLA  260213C00425000-20260210103054","date":"2026-02-10","openTime":"10:30:54","symbol":"TSLA","desc":"TSLA C 425 (260213)","side":"long","qty":3,"entryPrice":7.13,"exitPrice":6.8933,"fees":4.97,"pnl":-75.97,"stopLoss":null},{"id":"2026-02-11-TSLA  260213C00435000-20260211094425","date":"2026-02-11","openTime":"09:44:25","symbol":"TSLA","desc":"TSLA C 435 (260213)","side":"long","qty":3,"entryPrice":6.5,"exitPrice":5.36,"fees":4.58,"pnl":-346.58,"stopLoss":null},{"id":"2026-02-11-HOOD  260213P00075000-20260211100047","date":"2026-02-11","openTime":"10:00:47","symbol":"HOOD","desc":"HOOD P 75 (260213)","side":"short","qty":6,"entryPrice":1.9033,"exitPrice":2.0433,"fees":10.31,"pnl":73.69,"stopLoss":null},{"id":"2026-02-11-HOOD  260213P00075000-20260211110907","date":"2026-02-11","openTime":"11:09:07","symbol":"HOOD","desc":"HOOD P 75 (260213)","side":"short","qty":6,"entryPrice":1.72,"exitPrice":1.54,"fees":9.16,"pnl":-117.16,"stopLoss":null},{"id":"2026-02-12-AMD   260213P00212500-20260212095611","date":"2026-02-12","openTime":"09:56:11","symbol":"AMD","desc":"AMD P 212.5 (260213)","side":"short","qty":6,"entryPrice":3.18,"exitPrice":3.205,"fees":10.38,"pnl":4.62,"stopLoss":null},{"id":"2026-02-13-NVDA  260218P00182500-20260213094959","date":"2026-02-13","openTime":"09:49:59","symbol":"NVDA","desc":"NVDA P 182.5 (260218)","side":"short","qty":6,"entryPrice":2.39,"exitPrice":3.0867,"fees":11.39,"pnl":406.61,"stopLoss":null},{"id":"2026-02-13-NVDA  260218P00182500-20260213102902","date":"2026-02-13","openTime":"10:29:02","symbol":"NVDA","desc":"NVDA P 182.5 (260218)","side":"long","qty":1,"entryPrice":2.55,"exitPrice":2.49,"fees":1.76,"pnl":4.24,"stopLoss":null},{"id":"2026-02-17-AMD   260220P00200000-20260217094343","date":"2026-02-17","openTime":"09:43:43","symbol":"AMD","desc":"AMD P 200 (260220)","side":"short","qty":5,"entryPrice":4.35,"exitPrice":5.796,"fees":9.56,"pnl":713.44,"stopLoss":null},{"id":"2026-02-18-TSLA  260220C00415000-20260218101418","date":"2026-02-18","openTime":"10:14:18","symbol":"TSLA","desc":"TSLA C 415 (260220)","side":"long","qty":6,"entryPrice":6.4917,"exitPrice":5.47,"fees":9.17,"pnl":-622.17,"stopLoss":null},{"id":"2026-02-19-AMD   260220C00202500-20260219100133","date":"2026-02-19","openTime":"10:01:33","symbol":"AMD","desc":"AMD C 202.5 (260220)","side":"long","qty":5,"entryPrice":3.258,"exitPrice":3.284,"fees":9.17,"pnl":3.83,"stopLoss":null},{"id":"2026-02-19-NVDA  260220C00187500-20260219102417","date":"2026-02-19","openTime":"10:24:17","symbol":"NVDA","desc":"NVDA C 187.5 (260220)","side":"long","qty":8,"entryPrice":2.16,"exitPrice":2.18,"fees":13.15,"pnl":2.85,"stopLoss":null},{"id":"2026-02-20-NVDA  260220C00187500-20260220094027","date":"2026-02-20","openTime":"09:40:27","symbol":"NVDA","desc":"NVDA C 187.5 (260220)","side":"long","qty":7,"entryPrice":1.4543,"exitPrice":1.2943,"fees":14.2,"pnl":-125.93,"stopLoss":null},{"id":"2026-02-23-TSLA  260225P00405000-20260223094036","date":"2026-02-23","openTime":"09:40:36","symbol":"TSLA","desc":"TSLA P 405 (260225)","side":"short","qty":4,"entryPrice":6.35,"exitPrice":6.6575,"fees":4.78,"pnl":118.22,"stopLoss":null},{"id":"2026-02-23-TSLA  260225P00402500-20260223095224","date":"2026-02-23","openTime":"09:52:24","symbol":"TSLA","desc":"TSLA P 402.5 (260225)","side":"short","qty":4,"entryPrice":5.86,"exitPrice":5.54,"fees":6.11,"pnl":-134.11,"stopLoss":null},{"id":"2026-02-23-TSLA  260225P00402500-20260223100543","date":"2026-02-23","openTime":"10:05:43","symbol":"TSLA","desc":"TSLA P 402.5 (260225)","side":"short","qty":6,"entryPrice":6.02,"exitPrice":5.52,"fees":9.18,"pnl":-309.18,"stopLoss":null},{"id":"2026-02-24-PLTR  260227C00130000-20260224094811","date":"2026-02-24","openTime":"09:48:11","symbol":"PLTR","desc":"PLTR C 130 (260227)","side":"long","qty":8,"entryPrice":3.42,"exitPrice":3.03,"fees":12.21,"pnl":-324.21,"stopLoss":null},{"id":"2026-02-24-TSLA  260225C00402500-20260224101019","date":"2026-02-24","openTime":"10:10:19","symbol":"TSLA","desc":"TSLA C 402.5 (260225)","side":"long","qty":4,"entryPrice":4.92,"exitPrice":4.5475,"fees":6.5,"pnl":-155.5,"stopLoss":null},{"id":"2026-02-24-TSLA  260225C00402500-20260224101919","date":"2026-02-24","openTime":"10:19:19","symbol":"TSLA","desc":"TSLA C 402.5 (260225)","side":"long","qty":4,"entryPrice":4.89,"exitPrice":6.1775,"fees":7.24,"pnl":507.76,"stopLoss":null},{"id":"2026-02-25-TSLA  260227C00420000-20260225095924","date":"2026-02-25","openTime":"09:59:24","symbol":"TSLA","desc":"TSLA C 420 (260227)","side":"long","qty":5,"entryPrice":4,"exitPrice":3.36,"fees":7.63,"pnl":-327.63,"stopLoss":null},{"id":"2026-02-26-TSLA  260227P00412500-20260226100120","date":"2026-02-26","openTime":"10:01:20","symbol":"TSLA","desc":"TSLA P 412.5 (260227)","side":"short","qty":4,"entryPrice":4.25,"exitPrice":5.825,"fees":7.38,"pnl":622.62,"stopLoss":null},{"id":"2026-03-02-TSLA  260304C00395000-20260302094211","date":"2026-03-02","openTime":"09:42:11","symbol":"TSLA","desc":"TSLA C 395 (260304)","side":"long","qty":6,"entryPrice":6.7,"exitPrice":7.4183,"fees":8.25,"pnl":422.75,"stopLoss":null},{"id":"2026-03-03-TSLA  260306P00392500-20260303094924","date":"2026-03-03","openTime":"09:49:24","symbol":"TSLA","desc":"TSLA P 392.5 (260306)","side":"short","qty":7,"entryPrice":8.85,"exitPrice":8.13,"fees":10.68,"pnl":-514.68,"stopLoss":null},{"id":"2026-03-03-TSLA  260306P00392500-20260303095247","date":"2026-03-03","openTime":"09:52:47","symbol":"TSLA","desc":"TSLA P 392.5 (260306)","side":"short","qty":5,"entryPrice":8.72,"exitPrice":7.94,"fees":7.63,"pnl":-397.63,"stopLoss":null},{"id":"2026-03-03-TSLA  260306P00392500-20260303095813","date":"2026-03-03","openTime":"09:58:13","symbol":"TSLA","desc":"TSLA P 392.5 (260306)","side":"short","qty":5,"entryPrice":8.86,"exitPrice":8.13,"fees":7.65,"pnl":-372.65,"stopLoss":null},{"id":"2026-03-04-PLTR  260306C00152500-20260304101601","date":"2026-03-04","openTime":"10:16:01","symbol":"PLTR","desc":"PLTR C 152.5 (260306)","side":"long","qty":8,"entryPrice":3.2,"exitPrice":3.4763,"fees":9.09,"pnl":211.91,"stopLoss":null},{"id":"2026-03-05-META  260306C00667500-20260305094910","date":"2026-03-05","openTime":"09:49:10","symbol":"META","desc":"META C 667.5 (260306)","side":"long","qty":4,"entryPrice":7.035,"exitPrice":7.07,"fees":6.88,"pnl":7.12,"stopLoss":null},{"id":"2026-03-09-AMD   260313P00190000-20260309094204","date":"2026-03-09","openTime":"09:42:04","symbol":"AMD","desc":"AMD P 190 (260313)","side":"short","qty":8,"entryPrice":6,"exitPrice":5.73,"fees":12.2,"pnl":-228.2,"stopLoss":null},{"id":"2026-03-09-TSLA  260309P00387500-20260309094420","date":"2026-03-09","openTime":"09:44:20","symbol":"TSLA","desc":"TSLA P 387.5 (260309)","side":"short","qty":6,"entryPrice":3.62,"exitPrice":4.47,"fees":10.31,"pnl":499.69,"stopLoss":null},{"id":"2026-03-10-TSLA  260311C00405000-20260310095623","date":"2026-03-10","openTime":"09:56:23","symbol":"TSLA","desc":"TSLA C 405 (260311)","side":"long","qty":5,"entryPrice":5.5,"exitPrice":5.09,"fees":7.64,"pnl":-212.64,"stopLoss":null},{"id":"2026-03-10-TSLA  260311C00405000-20260310100231","date":"2026-03-10","openTime":"10:02:31","symbol":"TSLA","desc":"TSLA C 405 (260311)","side":"long","qty":5,"entryPrice":5.46,"exitPrice":4.52,"fees":7.65,"pnl":-477.65,"stopLoss":null},{"id":"2026-03-11-AMD   260313C00207500-20260311093915","date":"2026-03-11","openTime":"09:39:15","symbol":"AMD","desc":"AMD C 207.5 (260313)","side":"long","qty":5,"entryPrice":4.07,"exitPrice":4.356,"fees":8.78,"pnl":134.22,"stopLoss":null},{"id":"2026-03-12-AMD   260313P00200000-20260312094208","date":"2026-03-12","openTime":"09:42:08","symbol":"AMD","desc":"AMD P 200 (260313)","side":"short","qty":14,"entryPrice":2.61,"exitPrice":3.2514,"fees":24.41,"pnl":873.59,"stopLoss":null},{"id":"2026-03-13-TSLA  260313P00395000-20260313093439","date":"2026-03-13","openTime":"09:34:39","symbol":"TSLA","desc":"TSLA P 395 (260313)","side":"short","qty":6,"entryPrice":2.38,"exitPrice":2.3167,"fees":6.02,"pnl":-44.02,"stopLoss":null},{"id":"2026-03-13-TSLA  260313P00395000-20260313100824","date":"2026-03-13","openTime":"10:08:24","symbol":"TSLA","desc":"TSLA P 395 (260313)","side":"short","qty":6,"entryPrice":1.88,"exitPrice":2.25,"fees":10.3,"pnl":211.7,"stopLoss":null},{"id":"2026-03-16-TSLA  260318C00402500-20260316100650","date":"2026-03-16","openTime":"10:06:50","symbol":"TSLA","desc":"TSLA C 402.5 (260318)","side":"long","qty":6,"entryPrice":5.4,"exitPrice":5.735,"fees":7.71,"pnl":193.29,"stopLoss":null},{"id":"2026-03-18-TSLA  260318C00405000-20260318094638","date":"2026-03-18","openTime":"09:46:38","symbol":"TSLA","desc":"TSLA C 405 (260318)","side":"long","qty":8,"entryPrice":1.4425,"exitPrice":1.255,"fees":10.1,"pnl":-160.1,"stopLoss":null},{"id":"2026-03-18-SPY   260320P00665000-20260318103720","date":"2026-03-18","openTime":"10:37:20","symbol":"SPY","desc":"SPY P 665 (260320)","side":"short","qty":7,"entryPrice":5.48,"exitPrice":5.15,"fees":10.69,"pnl":-241.69,"stopLoss":null},{"id":"2026-03-19-TSLA  260320P00380000-20260319094712","date":"2026-03-19","openTime":"09:47:12","symbol":"TSLA","desc":"TSLA P 380 (260320)","side":"short","qty":7,"entryPrice":4.43,"exitPrice":3.25,"fees":10.22,"pnl":-836.22,"stopLoss":null},{"id":"2026-03-19-TSLA  260320P00380000-20260319102121","date":"2026-03-19","openTime":"10:21:21","symbol":"TSLA","desc":"TSLA P 380 (260320)","side":"short","qty":5,"entryPrice":4.11,"exitPrice":4.01,"fees":7.63,"pnl":-57.63,"stopLoss":null},{"id":"2026-03-20-TSLA  260323P00375000-20260320095024","date":"2026-03-20","openTime":"09:50:24","symbol":"TSLA","desc":"TSLA P 375 (260323)","side":"short","qty":6,"entryPrice":5.2,"exitPrice":6.72,"fees":8.24,"pnl":903.76,"stopLoss":null},{"id":"2026-03-23-PLTR  260327C00160000-20260323094717","date":"2026-03-23","openTime":"09:47:17","symbol":"PLTR","desc":"PLTR C 160 (260327)","side":"long","qty":6,"entryPrice":3.3,"exitPrice":3.5133,"fees":12.48,"pnl":115.52,"stopLoss":null},{"id":"2026-03-25-TSLA  260325C00395000-20260325094046","date":"2026-03-25","openTime":"09:40:46","symbol":"TSLA","desc":"TSLA C 395 (260325)","side":"long","qty":5,"entryPrice":2.4,"exitPrice":2,"fees":9.37,"pnl":-209.37,"stopLoss":null},{"id":"2026-03-27-TSLA  260327P00365000-20260327094130","date":"2026-03-27","openTime":"09:41:30","symbol":"TSLA","desc":"TSLA P 365 (260327)","side":"short","qty":5,"entryPrice":3.61,"exitPrice":2.61,"fees":7.64,"pnl":-507.64,"stopLoss":null},{"id":"2026-03-27-GOOG  260327P00275000-20260327094252","date":"2026-03-27","openTime":"09:42:52","symbol":"GOOG","desc":"GOOG P 275 (260327)","side":"short","qty":5,"entryPrice":1.5,"exitPrice":1.05,"fees":7.63,"pnl":-232.63,"stopLoss":null},{"id":"2026-03-27-TSLA  260327P00365000-20260327095120","date":"2026-03-27","openTime":"09:51:20","symbol":"TSLA","desc":"TSLA P 365 (260327)","side":"short","qty":5,"entryPrice":2.75,"exitPrice":3.65,"fees":11.43,"pnl":438.57,"stopLoss":null},{"id":"2026-03-30-GOOG  260402P00272500-20260330094755","date":"2026-03-30","openTime":"09:47:55","symbol":"GOOG","desc":"GOOG P 272.5 (260402)","side":"short","qty":6,"entryPrice":3.37,"exitPrice":3.4683,"fees":10.91,"pnl":48.09,"stopLoss":null},{"id":"2026-03-31-NVDA  260401C00170000-20260331094123","date":"2026-03-31","openTime":"09:41:23","symbol":"NVDA","desc":"NVDA C 170 (260401)","side":"long","qty":15,"entryPrice":1.19,"exitPrice":1.03,"fees":36.74,"pnl":-276.74,"stopLoss":null},{"id":"2026-03-31-NVDA  260401C00170000-20260331094627","date":"2026-03-31","openTime":"09:46:27","symbol":"NVDA","desc":"NVDA C 170 (260401)","side":"long","qty":12,"entryPrice":1.18,"exitPrice":1.4233,"fees":13.8,"pnl":278.2,"stopLoss":null},{"id":"2026-03-31-AMD   260402C00202500-20260331101556","date":"2026-03-31","openTime":"10:15:56","symbol":"AMD","desc":"AMD C 202.5 (260402)","side":"long","qty":4,"entryPrice":3.1,"exitPrice":3.195,"fees":6.88,"pnl":31.12,"stopLoss":null},{"id":"2026-03-31-TSLA  260401C00365000-20260331102356","date":"2026-03-31","openTime":"10:23:56","symbol":"TSLA","desc":"TSLA C 365 (260401)","side":"long","qty":4,"entryPrice":4.41,"exitPrice":3.955,"fees":6.49,"pnl":-188.49,"stopLoss":null},{"id":"2026-03-31-TSLA  260401P00362500-20260331104438","date":"2026-03-31","openTime":"10:44:38","symbol":"TSLA","desc":"TSLA P 362.5 (260401)","side":"short","qty":8,"entryPrice":3.455,"exitPrice":3.8087,"fees":13.74,"pnl":269.26,"stopLoss":null},{"id":"2026-04-01-AMD   260402C00210000-20260401094203","date":"2026-04-01","openTime":"09:42:03","symbol":"AMD","desc":"AMD C 210 (260402)","side":"long","qty":8,"entryPrice":3.47,"exitPrice":3.07,"fees":12.2,"pnl":-332.2,"stopLoss":null},{"id":"2026-04-01-AMD   260402C00210000-20260401102205","date":"2026-04-01","openTime":"10:22:05","symbol":"AMD","desc":"AMD C 210 (260402)","side":"long","qty":8,"entryPrice":3.06,"exitPrice":3.0137,"fees":12.98,"pnl":-49.98,"stopLoss":null},{"id":"2026-04-02-AMD   260402C00207500-20260402100121","date":"2026-04-02","openTime":"10:01:21","symbol":"AMD","desc":"AMD C 207.5 (260402)","side":"long","qty":8,"entryPrice":1.41,"exitPrice":1.02,"fees":12.22,"pnl":-324.22,"stopLoss":null},{"id":"2026-04-02-AMD   260402C00207500-20260402100606","date":"2026-04-02","openTime":"10:06:06","symbol":"AMD","desc":"AMD C 207.5 (260402)","side":"long","qty":8,"entryPrice":1.26,"exitPrice":2.1488,"fees":9.59,"pnl":701.41,"stopLoss":null},{"id":"2026-04-06-AMD   260410C00225000-20260406093913","date":"2026-04-06","openTime":"09:39:13","symbol":"AMD","desc":"AMD C 225 (260410)","side":"long","qty":8,"entryPrice":5.9425,"exitPrice":5.3788,"fees":13.09,"pnl":-464.09,"stopLoss":null},{"id":"2026-04-06-TSLA  260410P00362500-20260406100307","date":"2026-04-06","openTime":"10:03:07","symbol":"TSLA","desc":"TSLA P 362.5 (260410)","side":"short","qty":5,"entryPrice":7.35,"exitPrice":8.572,"fees":8.5,"pnl":602.5,"stopLoss":null},{"id":"2026-04-06-TSLA  260410P00357500-20260406101709","date":"2026-04-06","openTime":"10:17:09","symbol":"TSLA","desc":"TSLA P 357.5 (260410)","side":"short","qty":5,"entryPrice":6.91,"exitPrice":6.6,"fees":7.71,"pnl":-162.71,"stopLoss":null},{"id":"2026-04-06-TSLA  260410P00357500-20260406102556","date":"2026-04-06","openTime":"10:25:56","symbol":"TSLA","desc":"TSLA P 357.5 (260410)","side":"short","qty":5,"entryPrice":6.79,"exitPrice":6.61,"fees":7.7,"pnl":-97.7,"stopLoss":null},{"id":"2026-04-06-TSLA  260410P00357500-20260406102806","date":"2026-04-06","openTime":"10:28:06","symbol":"TSLA","desc":"TSLA P 357.5 (260410)","side":"short","qty":5,"entryPrice":6.88,"exitPrice":6.53,"fees":7.7,"pnl":-182.7,"stopLoss":null},{"id":"2026-04-06-TSLA  260410P00357500-20260406103846","date":"2026-04-06","openTime":"10:38:46","symbol":"TSLA","desc":"TSLA P 357.5 (260410)","side":"short","qty":5,"entryPrice":6.91,"exitPrice":7.52,"fees":8.85,"pnl":296.15,"stopLoss":null},{"id":"2026-04-07-TSLA  260410P00345000-20260407094407","date":"2026-04-07","openTime":"09:44:07","symbol":"TSLA","desc":"TSLA P 345 (260410)","side":"short","qty":7,"entryPrice":6.9286,"exitPrice":7.7929,"fees":12.73,"pnl":592.27,"stopLoss":null},{"id":"2026-04-08-TSLA  260410P00352500-20260408100234","date":"2026-04-08","openTime":"10:02:34","symbol":"TSLA","desc":"TSLA P 352.5 (260410)","side":"short","qty":8,"entryPrice":5.27,"exitPrice":6.4712,"fees":13.71,"pnl":947.29,"stopLoss":null},{"id":"2026-04-09-TSLA  260410P00337500-20260409095619","date":"2026-04-09","openTime":"09:56:19","symbol":"TSLA","desc":"TSLA P 337.5 (260410)","side":"short","qty":10,"entryPrice":4.592,"exitPrice":4.266,"fees":15.37,"pnl":-341.37,"stopLoss":null},{"id":"2026-04-10-PLTR  260410P00127000-20260410093916","date":"2026-04-10","openTime":"09:39:16","symbol":"PLTR","desc":"PLTR P 127 (260410)","side":"short","qty":6,"entryPrice":2.72,"exitPrice":2.12,"fees":9.18,"pnl":-369.18,"stopLoss":null},{"id":"2026-04-10-PLTR  260410P00127000-20260410094705","date":"2026-04-10","openTime":"09:47:05","symbol":"PLTR","desc":"PLTR P 127 (260410)","side":"short","qty":6,"entryPrice":2.79,"exitPrice":3.61,"fees":10.34,"pnl":481.66,"stopLoss":null},{"id":"2026-04-10-AMD   260417C00247500-20260410102008","date":"2026-04-10","openTime":"10:20:08","symbol":"AMD","desc":"AMD C 247.5 (260417)","side":"long","qty":4,"entryPrice":6.7425,"exitPrice":6.7625,"fees":6.94,"pnl":1.06,"stopLoss":null},{"id":"2026-04-13-TSLA  260417C00355000-20260413095430","date":"2026-04-13","openTime":"09:54:30","symbol":"TSLA","desc":"TSLA C 355 (260417)","side":"long","qty":8,"entryPrice":6.95,"exitPrice":6.0825,"fees":12.32,"pnl":-706.32,"stopLoss":null},{"id":"2026-04-13-TSLA  260417C00355000-20260413100456","date":"2026-04-13","openTime":"10:04:56","symbol":"TSLA","desc":"TSLA C 355 (260417)","side":"long","qty":4,"entryPrice":6.92,"exitPrice":6.8925,"fees":6.55,"pnl":-17.55,"stopLoss":null},{"id":"2026-04-14-AMD   260417C00250000-20260414094451","date":"2026-04-14","openTime":"09:44:51","symbol":"AMD","desc":"AMD C 250 (260417)","side":"long","qty":6,"entryPrice":4.24,"exitPrice":4.28,"fees":10.38,"pnl":13.62,"stopLoss":null},{"id":"2026-04-14-AMD   260417C00250000-20260414100658","date":"2026-04-14","openTime":"10:06:58","symbol":"AMD","desc":"AMD C 250 (260417)","side":"long","qty":8,"entryPrice":4.25,"exitPrice":4.5163,"fees":13.09,"pnl":199.91,"stopLoss":null},{"id":"2026-04-14-TSLA  260417C00360000-20260414102333","date":"2026-04-14","openTime":"10:23:33","symbol":"TSLA","desc":"TSLA C 360 (260417)","side":"long","qty":4,"entryPrice":7.11,"exitPrice":7.3275,"fees":7.7,"pnl":79.3,"stopLoss":null},{"id":"2026-04-15-TSLA  260417C00367500-20260415093856","date":"2026-04-15","openTime":"09:38:56","symbol":"TSLA","desc":"TSLA C 367.5 (260417)","side":"long","qty":8,"entryPrice":5.4613,"exitPrice":7.2237,"fees":15.01,"pnl":1394.99,"stopLoss":null},{"id":"2026-04-17-NVDA  260417C00200000-20260417094503","date":"2026-04-17","openTime":"09:45:03","symbol":"NVDA","desc":"NVDA C 200 (260417)","side":"long","qty":8,"entryPrice":1.38,"exitPrice":1.27,"fees":16.3,"pnl":-104.3,"stopLoss":null},{"id":"2026-04-17-NVDA  260417C00200000-20260417094857","date":"2026-04-17","openTime":"09:48:57","symbol":"NVDA","desc":"NVDA C 200 (260417)","side":"long","qty":14,"entryPrice":1.6457,"exitPrice":1.5729,"fees":24.17,"pnl":-126.17,"stopLoss":null},{"id":"2026-04-17-TSLA  260417C00397500-20260417095121","date":"2026-04-17","openTime":"09:51:21","symbol":"TSLA","desc":"TSLA C 397.5 (260417)","side":"long","qty":4,"entryPrice":2.9,"exitPrice":2.05,"fees":6.12,"pnl":-346.12,"stopLoss":null},{"id":"2026-04-17-TSLA  260417C00397500-20260417103018","date":"2026-04-17","openTime":"10:30:18","symbol":"TSLA","desc":"TSLA C 397.5 (260417)","side":"long","qty":7,"entryPrice":2.4914,"exitPrice":4.3986,"fees":13.91,"pnl":1321.09,"stopLoss":null},{"id":"2026-04-20-AMD   260424C00285000-20260420094327","date":"2026-04-20","openTime":"09:43:27","symbol":"AMD","desc":"AMD C 285 (260424)","side":"long","qty":4,"entryPrice":6.75,"exitPrice":5.37,"fees":6.16,"pnl":-558.16,"stopLoss":null},{"id":"2026-04-20-TSLA  260424P00390000-20260420105928","date":"2026-04-20","openTime":"10:59:28","symbol":"TSLA","desc":"TSLA P 390 (260424)","side":"short","qty":3,"entryPrice":12.05,"exitPrice":11.94,"fees":5.8,"pnl":-38.8,"stopLoss":null},{"id":"2026-04-21-AMD   260424C00282500-20260421100130","date":"2026-04-21","openTime":"10:01:30","symbol":"AMD","desc":"AMD C 282.5 (260424)","side":"long","qty":6,"entryPrice":6,"exitPrice":6.0383,"fees":10.78,"pnl":12.22,"stopLoss":null},{"id":"2026-04-22-NVDA  260424C00202500-20260422093620","date":"2026-04-22","openTime":"09:36:20","symbol":"NVDA","desc":"NVDA C 202.5 (260424)","side":"long","qty":8,"entryPrice":1.41,"exitPrice":1.23,"fees":12.22,"pnl":-156.22,"stopLoss":null},{"id":"2026-04-22-GOOG  260424C00335000-20260422095455","date":"2026-04-22","openTime":"09:54:55","symbol":"GOOG","desc":"GOOG C 335 (260424)","side":"long","qty":6,"entryPrice":3.96,"exitPrice":4.0317,"fees":10.75,"pnl":32.25,"stopLoss":null},{"id":"2026-04-22-NVDA  260424C00202500-20260422103725","date":"2026-04-22","openTime":"10:37:25","symbol":"NVDA","desc":"NVDA C 202.5 (260424)","side":"long","qty":8,"entryPrice":1.52,"exitPrice":1.7313,"fees":13.5,"pnl":155.5,"stopLoss":null},{"id":"2026-04-23-TSLA  260424C00380000-20260423094413","date":"2026-04-23","openTime":"09:44:13","symbol":"TSLA","desc":"TSLA C 380 (260424)","side":"long","qty":4,"entryPrice":7.23,"exitPrice":5.43,"fees":6.15,"pnl":-726.15,"stopLoss":null},{"id":"2026-04-23-NVDA  260424C00205000-20260423094631","date":"2026-04-23","openTime":"09:46:31","symbol":"NVDA","desc":"NVDA C 205 (260424)","side":"long","qty":12,"entryPrice":1.17,"exitPrice":0.9,"fees":28.1,"pnl":-352.1,"stopLoss":null},{"id":"2026-04-23-TSLA  260424C00380000-20260423094638","date":"2026-04-23","openTime":"09:46:38","symbol":"TSLA","desc":"TSLA C 380 (260424)","side":"long","qty":4,"entryPrice":7.21,"exitPrice":5.97,"fees":6.15,"pnl":-502.15,"stopLoss":null},{"id":"2026-04-24-TSLA  260424P00380000-20260424095107","date":"2026-04-24","openTime":"09:51:07","symbol":"TSLA","desc":"TSLA P 380 (260424)","side":"short","qty":4,"entryPrice":2.61,"exitPrice":2.14,"fees":6.14,"pnl":-194.14,"stopLoss":null},{"id":"2026-04-24-TSLA  260424P00380000-20260424095421","date":"2026-04-24","openTime":"09:54:21","symbol":"TSLA","desc":"TSLA P 380 (260424)","side":"short","qty":6,"entryPrice":2.95,"exitPrice":4.32,"fees":9.99,"pnl":812.01,"stopLoss":null},{"id":"2026-04-24-TSLA  260424P00370000-20260424100444","date":"2026-04-24","openTime":"10:04:44","symbol":"TSLA","desc":"TSLA P 370 (260424)","side":"short","qty":4,"entryPrice":1.37,"exitPrice":1.09,"fees":6.11,"pnl":-118.11,"stopLoss":null},{"id":"2026-04-24-TSLA  260424P00370000-20260424103057","date":"2026-04-24","openTime":"10:30:57","symbol":"TSLA","desc":"TSLA P 370 (260424)","side":"short","qty":4,"entryPrice":1.21,"exitPrice":1.1425,"fees":9.2,"pnl":-36.2,"stopLoss":null},{"id":"2026-04-24-TSLA  260424P00370000-20260424103754","date":"2026-04-24","openTime":"10:37:54","symbol":"TSLA","desc":"TSLA P 370 (260424)","side":"short","qty":4,"entryPrice":1.32,"exitPrice":1.16,"fees":5.85,"pnl":-69.85,"stopLoss":null},{"id":"2026-04-27-TSLA  260501P00365000-20260427095652","date":"2026-04-27","openTime":"09:56:52","symbol":"TSLA","desc":"TSLA P 365 (260501)","side":"short","qty":4,"entryPrice":7,"exitPrice":6.9925,"fees":6.93,"pnl":-9.93,"stopLoss":null},{"id":"2026-04-27-AMD   260501P00330000-20260427103146","date":"2026-04-27","openTime":"10:31:46","symbol":"AMD","desc":"AMD P 330 (260501)","side":"short","qty":4,"entryPrice":9.14,"exitPrice":8.32,"fees":6.18,"pnl":-334.18,"stopLoss":null},{"id":"2026-04-28-AMD   260501C00320000-20260428094149","date":"2026-04-28","openTime":"09:41:49","symbol":"AMD","desc":"AMD C 320 (260501)","side":"long","qty":3,"entryPrice":11.77,"exitPrice":11.8267,"fees":5.04,"pnl":11.96,"stopLoss":null},{"id":"2026-04-28-AMD   260501C00320000-20260428095743","date":"2026-04-28","openTime":"09:57:43","symbol":"AMD","desc":"AMD C 320 (260501)","side":"long","qty":3,"entryPrice":11.65,"exitPrice":13.4133,"fees":5.82,"pnl":523.18,"stopLoss":null},{"id":"2026-04-29-HOOD  260501P00075000-20260429093748","date":"2026-04-29","openTime":"09:37:48","symbol":"HOOD","desc":"HOOD P 75 (260501)","side":"short","qty":4,"entryPrice":3.71,"exitPrice":3.7,"fees":6.14,"pnl":-10.14,"stopLoss":null},{"id":"2026-04-29-HOOD  260501P00072000-20260429100620","date":"2026-04-29","openTime":"10:06:20","symbol":"HOOD","desc":"HOOD P 72 (260501)","side":"short","qty":4,"entryPrice":2.05,"exitPrice":1.82,"fees":6.14,"pnl":-98.14,"stopLoss":null},{"id":"2026-04-29-HOOD  260501P00072000-20260429101454","date":"2026-04-29","openTime":"10:14:54","symbol":"HOOD","desc":"HOOD P 72 (260501)","side":"short","qty":4,"entryPrice":2.09,"exitPrice":2.2275,"fees":7.67,"pnl":47.33,"stopLoss":null},{"id":"2026-04-30-TSLA  260501P00370000-20260430095445","date":"2026-04-30","openTime":"09:54:45","symbol":"TSLA","desc":"TSLA P 370 (260501)","side":"short","qty":6,"entryPrice":4.7833,"exitPrice":4.37,"fees":9.23,"pnl":-257.23,"stopLoss":null},{"id":"2026-04-30-TSLA  260501P00370000-20260430095751","date":"2026-04-30","openTime":"09:57:51","symbol":"TSLA","desc":"TSLA P 370 (260501)","side":"short","qty":6,"entryPrice":4.7,"exitPrice":4.25,"fees":9.21,"pnl":-279.21,"stopLoss":null},{"id":"2026-04-30-TSLA  260501P00370000-20260430100818","date":"2026-04-30","openTime":"10:08:18","symbol":"TSLA","desc":"TSLA P 370 (260501)","side":"short","qty":4,"entryPrice":4.7,"exitPrice":4.36,"fees":6.15,"pnl":-142.15,"stopLoss":null},{"id":"2026-05-01-TSLA  260501C00385000-20260501102645","date":"2026-05-01","openTime":"10:26:45","symbol":"TSLA","desc":"TSLA C 385 (260501)","side":"long","qty":6,"entryPrice":3.35,"exitPrice":3.6967,"fees":9.19,"pnl":198.81,"stopLoss":null},{"id":"2026-05-01-TSLA  260501C00387500-20260501104050","date":"2026-05-01","openTime":"10:40:50","symbol":"TSLA","desc":"TSLA C 387.5 (260501)","side":"long","qty":3,"entryPrice":2.38,"exitPrice":3.3367,"fees":5.75,"pnl":281.25,"stopLoss":null}],"journals":{"2026-01-07-PLTR  260109C00180000-20260107101049":{"setup":"HTF Range Breakout","score":"","stopLoss":"2.83","good":"","bad":"","takeaway":""},"2026-01-08-AMD   260109P00207500-20260108094157":{"setup":"Trend Continuation","score":"","stopLoss":"1.87","good":"","bad":"","takeaway":""},"2026-01-09-AMD   260109P00205000-20260109094431":{"setup":"Pop and Fade","score":"","stopLoss":"0.9","good":"","bad":"","takeaway":""},"2026-01-09-AMD   260109P00205000-20260109100624":{"setup":"Intraday Scalp","score":"","stopLoss":"1.46","good":"","bad":"","takeaway":""},"2026-01-09-TSLA  260109C00442500-20260109102212":{"setup":"Trend Continuation","score":"","stopLoss":"1.52","good":"","bad":"","takeaway":""},"2026-01-12-PLTR  260116C00182500-20260112094255":{"setup":"HTF Range Scalp","score":"","stopLoss":"3.12","good":"","bad":"","takeaway":""},"2026-01-13-AMD   260116C00220000-20260113094144":{"setup":"Gap and Go","score":"","stopLoss":"4.68","good":"","bad":"","takeaway":""},"2026-01-13-PLTR  260116P00175000-20260113104911":{"setup":"HTF Range Scalp","score":"","stopLoss":"2.42","good":"","bad":"","takeaway":""},"2026-01-13-TSLA  260116C00452500-20260113105832":{"stopLoss":"6.25"},"2026-01-14-NVDA  260116P00181000-20260114094155":{"stopLoss":"1.72"},"2026-01-14-NVDA  260116P00181000-20260114095354":{"stopLoss":"1.79"},"2026-01-15-NVDA  260116C00188000-20260115094003":{"stopLoss":"1.34"},"2026-01-16-PLTR  260116P00175000-20260116101132":{"stopLoss":"1.4"},"2026-01-16-TSLA  260116P00440000-20260116103312":{"stopLoss":"3.86"},"2026-01-16-TSLA  260116P00440000-20260116103622":{"stopLoss":"3.86"},"2026-01-21-AMD   260123C00240000-20260121094619":{"stopLoss":"4.5"},"2026-01-23-AMD   260123C00265000-20260123095134":{"stopLoss":"1.46"},"2026-01-23-AMD   260123C00265000-20260123095629":{"stopLoss":"1.35"},"2026-01-23-AMD   260123C00265000-20260123100655":{"stopLoss":"1.59"},"2026-01-26-PLTR  260130C00170000-20260126094356":{"stopLoss":"3.6"},"2026-01-27-GOOG  260130C00340000-20260127095401":{"stopLoss":"2.88"},"2026-01-28-PLTR  260130P00160000-20260128093626":{"stopLoss":"1.96"},"2026-01-28-PLTR  260130P00160000-20260128094445":{"stopLoss":"2.04"},"2026-01-29-PLTR  260130P00150000-20260129094112":{"stopLoss":"1.4"},"2026-01-29-PLTR  260130P00150000-20260129095241":{"stopLoss":"1.76"},"2026-02-02-GOOG  260206C00340000-20260202095323":{"stopLoss":"9.64"},"2026-02-03-PLTR  260206P00155000-20260203094228":{"stopLoss":"3.15"},"2026-02-04-NVDA  260206P00177500-20260204100205":{"stopLoss":"3.16"},"2026-02-05-TSLA  260209P00397500-20260205095231":{"stopLoss":"8.0"},"2026-02-06-AMD   260213C00205000-20260206094731":{"stopLoss":"6.7"},"2026-02-06-AMD   260213C00205000-20260206101130":{"stopLoss":"6.71"},"2026-02-09-AMD   260213C00215000-20260209094558":{"stopLoss":"3.88"},"2026-02-10-TSLA  260213C00425000-20260210103054":{"stopLoss":"6.67"},"2026-02-11-TSLA  260213C00435000-20260211094425":{"stopLoss":"5.96"},"2026-02-11-HOOD  260213P00075000-20260211100047":{"stopLoss":"1.77"},"2026-02-11-HOOD  260213P00075000-20260211110907":{"stopLoss":"1.53"},"2026-02-12-AMD   260213P00212500-20260212095611":{"stopLoss":"2.77"},"2026-02-13-NVDA  260218P00182500-20260213094959":{"stopLoss":"2.07"},"2026-02-13-NVDA  260218P00182500-20260213102902":{"stopLoss":"0.0"},"2026-02-17-AMD   260220P00200000-20260217094343":{"stopLoss":"3.79"},"2026-02-18-TSLA  260220C00415000-20260218101418":{"stopLoss":"5.7"},"2026-02-19-AMD   260220C00202500-20260219100133":{"stopLoss":"2.71"},"2026-02-19-NVDA  260220C00187500-20260219102417":{"stopLoss":"1.86"},"2026-02-20-NVDA  260220C00187500-20260220094027":{"stopLoss":"1.27"},"2026-02-23-TSLA  260225P00405000-20260223094036":{"stopLoss":"5.92"},"2026-02-23-TSLA  260225P00402500-20260223095224":{"stopLoss":"5.47"},"2026-02-23-TSLA  260225P00402500-20260223100543":{"stopLoss":"5.8"},"2026-02-24-PLTR  260227C00130000-20260224094811":{"stopLoss":"3.11"},"2026-02-24-TSLA  260225C00402500-20260224101019":{"stopLoss":"4.51"},"2026-02-24-TSLA  260225C00402500-20260224101919":{"stopLoss":"4.56"},"2026-02-25-TSLA  260227C00420000-20260225095924":{"stopLoss":"3.66"},"2026-02-26-TSLA  260227P00412500-20260226100120":{"stopLoss":"3.68"},"2026-03-02-TSLA  260304C00395000-20260302094211":{"stopLoss":"6.19"},"2026-03-03-TSLA  260306P00392500-20260303094924":{"stopLoss":"7.94"},"2026-03-03-TSLA  260306P00392500-20260303095247":{"stopLoss":"8.2"},"2026-03-03-TSLA  260306P00392500-20260303095813":{"stopLoss":"8.61"},"2026-03-04-PLTR  260306C00152500-20260304101601":{"stopLoss":"2.99"},"2026-03-05-META  260306C00667500-20260305094910":{"stopLoss":"5.9"},"2026-03-09-AMD   260313P00190000-20260309094204":{"stopLoss":"5.7","takeaway":"Do not follow Tony and Jack. Trust your own edge. Looking back AMD was only trading into resistance + multiple indecision candles (watch vol) vs TSLA."},"2026-03-09-TSLA  260309P00387500-20260309094420":{"stopLoss":"3.1","takeaway":"Clear RW. Clean break and retest. Looking back at the tape while it looked like the next candle would have been the better entry, buyers really only stepped up in the final 3 seconds. Overall still a great entry."},"2026-03-10-TSLA  260311C00405000-20260310095623":{"stopLoss":"5.01","takeaway":"Looking back decision to not enter off PDH looks justified due to overall chop, hence opted for HOD entry. PMH was another opportunity however, candle closed right at HOD with QQQ still below PDH again justified missing the trade. First entry was great but not the best with QQQ right at LOD. Was a little bit anticipatory but 5m did have RS as well on TSLA so overall decision to enter and cut was good. The real lesson here was the reentry that was oversized (due to market context) + no real candle confirmation could have been avoided."},"2026-03-10-TSLA  260311C00405000-20260310100231":{"stopLoss":"5.0","takeaway":"Looking back decision to not enter off PDH looks justified due to overall chop, hence opted for HOD entry. PMH was another opportunity however, candle closed right at HOD with QQQ still below PDH again justified missing the trade. First entry was great but not the best with QQQ right at LOD. Was a little bit anticipatory but 5m did have RS as well on TSLA so overall decision to enter and cut was good. The real lesson here was the reentry that was oversized (due to market context) + no real candle confirmation could have been avoided."},"2026-03-11-AMD   260313C00207500-20260311093915":{"stopLoss":"3.85","takeaway":"RS but market was choppy. Decision to lower size + manage risk aggressively was right. First scale was overly cautiously looking back at the tape due to QQQ weakness but AMD was still holding up."},"2026-03-12-AMD   260313P00200000-20260312094208":{"stopLoss":"2.44","takeaway":"HTF weakness gave strong conviction. Slightly conservative on the first entry as it was a breakout, but decision to add positions after RW + PA paid off though important to note it wasnt the greatest retest model. 9:45 candle alongside QQQ PML break would have been more justified. Again, I could have taken first scales more strategically."},"2026-03-13-TSLA  260313P00395000-20260313093439":{"stopLoss":"2.1"},"2026-03-13-TSLA  260313P00395000-20260313100824":{"stopLoss":"1.6"},"2026-03-16-TSLA  260318C00402500-20260316100650":{"stopLoss":"5.08"},"2026-03-18-TSLA  260318C00405000-20260318094638":{"stopLoss":"1.21"},"2026-03-18-SPY   260320P00665000-20260318103720":{"stopLoss":"5.13"},"2026-03-19-TSLA  260320P00380000-20260319094712":{"stopLoss":"3.6"},"2026-03-19-TSLA  260320P00380000-20260319102121":{"stopLoss":"3.85"},"2026-03-20-TSLA  260323P00375000-20260320095024":{"stopLoss":"4.5"},"2026-03-23-PLTR  260327C00160000-20260323094717":{"stopLoss":"2.85"},"2026-03-25-TSLA  260325C00395000-20260325094046":{"stopLoss":"1.92"},"2026-03-27-TSLA  260327P00365000-20260327094130":{"stopLoss":"3.04"},"2026-03-27-GOOG  260327P00275000-20260327094252":{"stopLoss":"1.03"},"2026-03-27-TSLA  260327P00365000-20260327095120":{"stopLoss":"2.24"},"2026-03-30-GOOG  260402P00272500-20260330094755":{"stopLoss":"3.06"},"2026-03-31-NVDA  260401C00170000-20260331094123":{"stopLoss":"0.99"},"2026-03-31-NVDA  260401C00170000-20260331094627":{"stopLoss":"0.99"},"2026-03-31-AMD   260402C00202500-20260331101556":{"stopLoss":"2.84"},"2026-03-31-TSLA  260401C00365000-20260331102356":{"stopLoss":"4.09"},"2026-03-31-TSLA  260401P00362500-20260331104438":{"stopLoss":"3.25"},"2026-04-01-AMD   260402C00210000-20260401094203":{"stopLoss":"3.1","takeaway":"Aggresive entry off opening range 5."},"2026-04-01-AMD   260402C00210000-20260401102205":{"stopLoss":"2.72","takeaway":"Reclaim worked but failed to manage the trade on the 5m as it held and continued upwards per thesis."},"2026-04-02-AMD   260402C00207500-20260402100121":{"stopLoss":"1.05","takeaway":"First entry was aggressive [Need to look back tape]"},"2026-04-02-AMD   260402C00207500-20260402100606":{"stopLoss":"0.95","takeaway":"Perfect reclaim set up and 2R management."},"2026-04-06-AMD   260410C00225000-20260406093913":{"stopLoss":"5.4","takeaway":"Was 1.5m hesitant on entry but waited for acceptable risk before entry. Could have ended off small green/BE but htfs breakout meant AMD had room. Accepted full 1R loss."},"2026-04-06-TSLA  260410P00362500-20260406100307":{"stopLoss":"6.61","takeaway":"Did not wait for 5m confirmation break below PDL hence the multiple unncessary attempts."},"2026-04-06-TSLA  260410P00357500-20260406101709":{"stopLoss":"6.54","takeaway":"Did not wait for 5m confirmation break below PDL hence the multiple unncessary attempts."},"2026-04-06-TSLA  260410P00357500-20260406102556":{"stopLoss":"6.62","takeaway":"Did not wait for 5m confirmation break below PDL hence the multiple unncessary attempts."},"2026-04-06-TSLA  260410P00357500-20260406102806":{"stopLoss":"6.62","takeaway":"Did not wait for 5m confirmation break below PDL hence the multiple unncessary attempts."},"2026-04-06-TSLA  260410P00357500-20260406103846":{"stopLoss":"6.52","takeaway":"Did not wait for 5m confirmation break below PDL hence the multiple unncessary attempts."},"2026-04-07-TSLA  260410P00345000-20260407094407":{"stopLoss":"6.25","takeaway":"Treat new positions as a new trade with new strikes rather than adding into the same one as it messes with R:R."},"2026-04-08-TSLA  260410P00352500-20260408100234":{"stopLoss":"4.75"},"2026-04-09-TSLA  260410P00337500-20260409095619":{"stopLoss":"4.14","takeaway":"When I decided to size down I should have kept it that way rather than adding after 1m candle drops, especially when there were confirmation of buyers despite the weak candles. Bad L overall. Execution error during the first flush skewed R:R as well."},"2026-04-10-PLTR  260410P00127000-20260410093916":{"stopLoss":"2.1","takeaway":"Stopped out based off pnl which was a mistake. This is due to me entering off late and not recalculate risk. More importantly structure was still holding which means I should have just lowered risk rather than closing full position."},"2026-04-10-PLTR  260410P00127000-20260410094705":{"stopLoss":"2.1"},"2026-04-10-AMD   260417C00247500-20260410102008":{"stopLoss":"6.41","takeaway":"Thesis played out which gave reading boost, but PA ultimately meant my edge wasnt present. More importantly no reason to risk profits on a Friday either!"},"2026-04-13-TSLA  260417C00355000-20260413095430":{"stopLoss":"6.2"},"2026-04-13-TSLA  260417C00355000-20260413100456":{"stopLoss":"6.2"},"2026-04-14-AMD   260417C00250000-20260414094451":{"stopLoss":"3.94"},"2026-04-14-AMD   260417C00250000-20260414100658":{"stopLoss":"4.02"},"2026-04-14-TSLA  260417C00360000-20260414102333":{"stopLoss":"6.65"},"2026-04-15-TSLA  260417C00367500-20260415093856":{"setup":"Trend Continuation","score":"","stopLoss":"4.95","good":"","bad":"","takeaway":""},"2026-04-17-NVDA  260417C00200000-20260417094503":{"setup":"HTF Range Breakout","score":"","stopLoss":"1.15","good":"","bad":"","takeaway":"Wicked out by mistake."},"2026-04-17-NVDA  260417C00200000-20260417094857":{"setup":"HTF Range Breakout","score":"","stopLoss":"1.27","good":"","bad":"","takeaway":"Rubbish risk with multiple add ons. Affected by first wick out."},"2026-04-17-TSLA  260417C00397500-20260417095121":{"setup":"HTF Support/Resistance Reclaim","score":"","stopLoss":"2.49","good":"","bad":"","takeaway":"2R loss due to 0dte BUT really the mistake here was not waiting for 5m confirmation."},"2026-04-17-TSLA  260417C00397500-20260417103018":{"setup":"HTF Support/Resistance Reclaim","score":"","stopLoss":"2.04","good":"","bad":"","takeaway":"5m confirmation break above key level. This is my A+ set up. Had to scale aggressively initially due to 0DTEs but RS + HTF breakout + scaling efficiently till 2R meant i could ride my last con to final TP. Should have been my only trade coming into today."},"2026-04-20-AMD   260424C00285000-20260420094327":{"setup":"Trend Continuation","score":"","stopLoss":"5.63","good":"","bad":"","takeaway":""},"2026-04-20-TSLA  260424P00390000-20260420105928":{"setup":"HTF Range Scalp","score":"","stopLoss":"11.44","good":"","bad":"PA leading to entry wasnt the clearest with buyers still stepping in. ","takeaway":"No real continuation. Had HTF thesis and honestly glad to walk away unscathed. "},"2026-04-21-AMD   260424C00282500-20260421100130":{"setup":"HTF Range Breakout","score":"","stopLoss":"5.58","good":"","bad":"","takeaway":"Exact same thesis, but does look slightly premature with AMD yet to reclaim that same high. Was more of an anticipatory trade. Will look take the same thesis but likely lower sized/managed more closely without RS. Breakout came later in the day with slow PA. "},"2026-04-22-NVDA  260424C00202500-20260422093620":{"stopLoss":"1.22"},"2026-04-22-GOOG  260424C00335000-20260422095455":{"stopLoss":"3.54"},"2026-04-22-NVDA  260424C00202500-20260422103725":{"stopLoss":"1.38"},"2026-04-23-TSLA  260424C00380000-20260423094413":{"stopLoss":"5.55","takeaway":"Rushed entry before any risk calculation. Was costly."},"2026-04-23-NVDA  260424C00205000-20260423094631":{"stopLoss":"0.99","takeaway":"The only valid trade I took today despite the loss but definitely affected by the losses. Wasnt able to scale off at 1R was another mistake, then another error cost me another 0.63R."},"2026-04-23-TSLA  260424C00380000-20260423094638":{"stopLoss":"5.89","takeaway":"Definitely should have reaccessed situation and just avoided trading."},"2026-04-24-TSLA  260424P00380000-20260424095107":{"setup":"Pop and Fade","score":"","stopLoss":"1.91","good":"","bad":"Did not wait for full stop loss. Rushed exit.","takeaway":"Accept the fucking risk. "},"2026-04-24-TSLA  260424P00380000-20260424095421":{"setup":"Pop and Fade","score":"","stopLoss":"2.15","good":"","bad":"","takeaway":""},"2026-04-24-NVDA  260424C00202500-20260424100342":{},"2026-04-24-TSLA  260424P00370000-20260424100444":{"setup":"HTF Support/Resistance Reclaim","score":"","stopLoss":"1.15","good":"","bad":"","takeaway":"Unnecessary continuation trade. "},"2026-04-24-TSLA  260424P00370000-20260424103057":{"setup":"HTF Support/Resistance Reclaim","score":"","stopLoss":"0.9","good":"","bad":"","takeaway":"Unnecessary continuation trade. "},"2026-04-24-TSLA  260424P00370000-20260424103754":{"setup":"HTF Support/Resistance Reclaim","score":"","stopLoss":"1.05","good":"","bad":"","takeaway":"Unnecessary continuation trade. "},"2026-04-27-AMD   260501P00330000-20260427103146":{"setup":"Reversal Trade","score":"","stopLoss":"8.59","good":"","bad":"","takeaway":"Premature entry. "},"2026-04-27-TSLA  260501P00365000-20260427095652":{"setup":"HTF Range Breakout","score":"","stopLoss":"6.50","good":"","bad":"","takeaway":""},"2026-04-28-AMD   260501C00320000-20260428094149":{"setup":"Reversal Trade","score":"","stopLoss":"10.8","good":"","bad":"","takeaway":""},"2026-04-28-AMD   260501C00320000-20260428095743":{"setup":"Reversal Trade","score":"","stopLoss":"10.8","good":"","bad":"","takeaway":""},"2026-04-29-HOOD  260501P00075000-20260429093748":{"setup":"Pop and Fade","score":"","stopLoss":"3.09","good":"","bad":"","takeaway":""},"2026-04-29-HOOD  260501P00072000-20260429100620":{"setup":"Post-Earnings Continuation","score":"","stopLoss":"1.88","good":"","bad":"","takeaway":""},"2026-04-29-HOOD  260501P00072000-20260429101454":{"setup":"","score":"","stopLoss":"1.93","good":"","bad":"","takeaway":""},"2026-05-01-TSLA  260501C00385000-20260501102645":{"setup":"HTF Range Breakout","score":"","stopLoss":"2.82","good":"","bad":"","takeaway":""},"2026-05-01-TSLA  260501C00387500-20260501104050":{"setup":"HTF Range Breakout","score":"","stopLoss":"1.91","good":"","bad":"","takeaway":""}},"cashFlows":[],"startBal":"5312.87","sessionLogs":[{"date":"2026-05-01","result":"yes","checks":[true,true,false,false]},{"date":"2026-04-30","result":"no","checks":[false,false,true,false]},{"date":"2026-04-29","ts":"2026-04-29T14:34:06.538Z","result":"yes","checks":[false,true,true,false]},{"date":"2026-04-28","ts":"2026-04-28T14:31:48.270Z","result":"yes","checks":[true,true,true,true]}],"customSetups":["HTF Range Scalp","Reversal Trade","Pop and Fade","Post-Earnings Continuation","HTF Range Breakout"],"customMindset":null};
     if (d.trades?.length)      localStorage.setItem('ibkr_trades',      JSON.stringify(d.trades));
     if (d.journals && Object.keys(d.journals).length) localStorage.setItem('trade_journals', JSON.stringify(d.journals));
@@ -169,41 +172,127 @@ window.BE_THRESHOLD = BE_THRESHOLD;
   }
 })();
 
-// ── Data sync with server ─────────────────────────────────────────────────
-const API_BASE = location.hostname === 'localhost'
-  ? ''
-  : 'https://trading-dashboard-api.kenivljh.workers.dev';
-const SYNC_KEYS = new Set(['ibkr_trades','trade_journals','custom_setups','trade_plan_log','session_logs','start_bal','cash_flows','premarket_preps','custom_mindset','home_gs_layout']);
-const _lsSet = localStorage.setItem.bind(localStorage);
-const _lsRemove = localStorage.removeItem.bind(localStorage);
-let _syncTimer = null;
-localStorage.setItem = function(key, value) {
-  _lsSet(key, value);
-  if (SYNC_KEYS.has(key)) scheduleSync();
+// ── Local-only persistence (localhost:8080 + data.json) ───────────────────
+// Rules:
+//   1. On page load  → read data.json → write into localStorage → render
+//   2. On any change → debounce 200 ms → POST /data → update data.json
+//   3. On page close → synchronous XHR flush so nothing is lost on refresh
+//
+// No cloud, no timestamps, no conflict resolution. data.json is the truth.
+
+const SYNC_KEYS = new Set([
+  'ibkr_trades','trade_journals','custom_setups','trade_plan_log',
+  'session_logs','start_bal','cash_flows','premarket_preps',
+  'custom_mindset','home_gs_layout','trading_rules_shown',
+  'trading_review_shown','stats_layout','presession_logs',
+]);
+
+// Keep the original (unpatched) methods so we can write without triggering sync.
+const _lsWrite  = localStorage.setItem.bind(localStorage);
+const _lsDelete = localStorage.removeItem.bind(localStorage);
+let _saveTimer = null;
+let _dirty     = false;
+
+// Patch: any write to a SYNC_KEY schedules a save to data.json.
+localStorage.setItem = function(key, val) {
+  _lsWrite(key, val);
+  if (SYNC_KEYS.has(key)) { _dirty = true; _scheduleSave(); }
 };
 localStorage.removeItem = function(key) {
-  _lsRemove(key);
-  if (SYNC_KEYS.has(key)) scheduleSync();
+  _lsDelete(key);
+  if (SYNC_KEYS.has(key)) { _dirty = true; _scheduleSave(); }
 };
-function scheduleSync() {
-  clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(pushToServer, 400);
+
+function _scheduleSave() {
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(_save, 200);
 }
-async function pushToServer() {
-  const payload = {};
-  SYNC_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) payload[k] = v; });
-  try { await fetch(`${API_BASE}/data`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }); } catch {}
+
+function _buildPayload() {
+  const out = {};
+  SYNC_KEYS.forEach(k => {
+    const v = localStorage.getItem(k);
+    if (v !== null) out[k] = v;
+  });
+  return out;
 }
-async function pullFromServer() {
+
+function _badge(state) {
+  let b = document.getElementById('_sb');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = '_sb';
+    Object.assign(b.style, {
+      position:'fixed', bottom:'12px', right:'12px', zIndex:99999,
+      padding:'4px 10px', borderRadius:'6px', fontSize:'11px',
+      fontFamily:'monospace', pointerEvents:'none', transition:'opacity 0.4s',
+    });
+    document.body.appendChild(b);
+  }
+  const s = { saving:['⏳ saving…','#444'], saved:['✓ saved','#2a6'], error:['✗ error','#c44'] }[state];
+  b.textContent = s[0]; b.style.background = s[1]; b.style.color = '#fff'; b.style.opacity = '1';
+  if (state !== 'saving') setTimeout(() => { b.style.opacity = '0'; }, 3000);
+}
+
+async function _save() {
+  clearTimeout(_saveTimer); _saveTimer = null;
+  _badge('saving');
   try {
-    const res = await fetch(`${API_BASE}/data`, { signal: AbortSignal.timeout(3000) });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (Object.keys(data).length > 0) {
-      SYNC_KEYS.forEach(k => { if (data[k] !== undefined) _lsSet(k, data[k]); });
-    } else { pushToServer(); }
-  } catch {}
+    const res = await fetch('/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(_buildPayload()),
+    });
+    if (res.ok) { _dirty = false; _badge('saved'); }
+    else        { _badge('error'); }
+  } catch { _badge('error'); }
 }
+
+// Synchronous flush on refresh/close.
+// Catches the window where _save() fired but its async fetch was still in-flight
+// when the user hit refresh (_dirty stays true until fetch confirms OK).
+window.addEventListener('beforeunload', () => {
+  if (!_dirty && _saveTimer === null) return;
+  clearTimeout(_saveTimer); _saveTimer = null;
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/data', false);                  // synchronous
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify(_buildPayload()));
+  } catch {}
+});
+
+// Backwards-compatible aliases so other code in this file still works.
+const API_BASE = '';
+const _lsSet   = _lsWrite;
+
+// On page load: merge data.json into localStorage.
+// Rule: localStorage wins for any key that already has data — it is always
+// the most recent version (saved during the session). data.json only fills
+// in keys that are completely missing (e.g. fresh browser or cleared storage).
+// After merging, push the full localStorage back to data.json so it stays
+// in sync with anything that was only in localStorage.
+(function _load() {
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', '/data', false);   // synchronous — must complete before React mounts
+    xhr.send();
+    if (xhr.status !== 200) return;
+    const data = JSON.parse(xhr.responseText);
+    if (!Object.keys(data).length) return;
+    // Only write keys that are MISSING from localStorage (localStorage wins)
+    let needed = false;
+    SYNC_KEYS.forEach(k => {
+      if (data[k] != null && localStorage.getItem(k) === null) {
+        _lsWrite(k, data[k]);
+        needed = true;
+      }
+    });
+    // Push localStorage → data.json to catch anything that wasn't on disk
+    _dirty = true;
+    _scheduleSave();
+  } catch { /* server unreachable — localStorage is already the fallback */ }
+}());
 
 // ── IBKR CSV parser ────────────────────────────────────────────────────────
 function parseCSVLine(line) {
@@ -287,15 +376,16 @@ const FALLBACK_TRADES = [{"id":"2026-01-07-PLTR-1","date":"2026-01-07","symbol":
 function loadTrades() {
   try {
     const s = localStorage.getItem('ibkr_trades');
-    if (!s) return FALLBACK_TRADES;
+    if (!s) return [];
     const d = JSON.parse(s);
-    return Array.isArray(d) && d.length && d[0].id ? d : FALLBACK_TRADES;
-  } catch { return FALLBACK_TRADES; }
+    return Array.isArray(d) ? d : [];
+  } catch { return []; }
 }
 
 // ── Logo utilities (global so HomeTab.jsx can use them) ──────────────────
 window.getLogoUrl = function(symbol) {
   if (symbol === 'HOOD') return 'hood-logo.png';
+  if (symbol === 'SPCX') return 'spcx-logo.jpeg';
   const map = {
     TSLA:'tesla', AMD:'advanced-micro-devices', NVDA:'nvidia',
     PLTR:'palantir', GOOG:'alphabet', GOOGL:'alphabet',
@@ -304,6 +394,8 @@ window.getLogoUrl = function(symbol) {
     SPY:'spdr-s-and-p-500-etf-trust', QQQ:'invesco',
     INTC:'intel', MU:'micron-technology', AVGO:'broadcom',
     SNDK:'sandisk',
+    SMH:'vaneck', MRVL:'marvell-tech', DELL:'dell',
+    TSM:'taiwan-semiconductor',
   };
   const slug = map[symbol];
   return slug ? `https://s3-symbol-logo.tradingview.com/${slug}--big.svg` : null;
@@ -424,11 +516,17 @@ function TradeLogTab({trades, onTradesChange}) {
   const [dateRange, setDateRange] = useState('MAX');
   const [customFrom, setCustomFrom] = useState('');
   const [customTo, setCustomTo] = useState('');
-  const [journals, setJournals] = useState(()=>{try{return JSON.parse(localStorage.getItem('trade_journals')||'{}');}catch{return {};}});
+  const readJournals = ()=>{try{return JSON.parse(localStorage.getItem('trade_journals')||'{}');}catch{return {};}};
+  const [journals, setJournals] = useState(readJournals);
   const [journalTrade, setJournalTrade] = useState(null);
   const [editingSL, setEditingSL] = useState(null); // tradeId being edited
 
   const saveJournals = (j) => { setJournals(j); localStorage.setItem('trade_journals',JSON.stringify(j)); };
+  useEffect(()=>{
+    const onSync=()=>setJournals(readJournals());
+    window.addEventListener('dashboard:synced',onSync);
+    return ()=>window.removeEventListener('dashboard:synced',onSync);
+  },[]);
 
   const enriched = useMemo(()=>trades.map(t=>{
     const j=journals[t.id]||{};
@@ -613,13 +711,16 @@ function TradeLogTab({trades, onTradesChange}) {
 // ── JOURNAL PANEL ──────────────────────────────────────────────────────────
 function JournalPanel({trade, journal, onSave, onClose}) {
   const [j, setJ] = useState({setup:'',score:'',stopLoss:'',rulesFollowed:null,good:'',bad:'',takeaway:'',...journal});
-  const [setups, setSetups] = useState(()=>{
-    try{return JSON.parse(localStorage.getItem('custom_setups')||'null')||['Pop and Fade','Dip and Rip','Gap and Go','HTF Range Breakout','HTF Support/Resistance Reclaim','Trend Continuation','Intraday Scalp'];}
-    catch{return [];}
-  });
+  const readSetups=()=>{try{return JSON.parse(localStorage.getItem('custom_setups')||'null')||['Pop and Fade','Dip and Rip','Gap and Go','HTF Range Breakout','HTF Support/Resistance Reclaim','Trend Continuation','Intraday Scalp'];}catch{return [];}};
+  const [setups, setSetups] = useState(readSetups);
   const [newSetup, setNewSetup] = useState('');
 
   useEffect(()=>{setJ({setup:'',score:'',stopLoss:'',rulesFollowed:null,good:'',bad:'',takeaway:'',...journal});},[journal,trade.id]);
+  useEffect(()=>{
+    const onSync=()=>setSetups(readSetups());
+    window.addEventListener('dashboard:synced',onSync);
+    return ()=>window.removeEventListener('dashboard:synced',onSync);
+  },[]);
 
   const save = (updates) => {
     const next={...j,...updates};
@@ -755,10 +856,16 @@ function CalendarDayModal({dateKey, dayTrades, onClose}) {
   const isPnlPos = dayPnl > BE_THRESHOLD, isPnlNeg = dayPnl < -BE_THRESHOLD;
   const [expandedIds, setExpandedIds] = useState({});
   const [journalTrade, setJournalTrade] = useState(null);
-  const [journals, setJournals] = useState(()=>{try{return JSON.parse(localStorage.getItem('trade_journals')||'{}');}catch{return {};}});
+  const readJournals2=()=>{try{return JSON.parse(localStorage.getItem('trade_journals')||'{}');}catch{return {};}};
+  const [journals, setJournals] = useState(readJournals2);
   const dayPreps = window.getPremarketPreps ? window.getPremarketPreps(dateKey) : [];
   const saveJournals = (j) => { setJournals(j); localStorage.setItem('trade_journals',JSON.stringify(j)); };
   const toggleExpand = (id, e) => { e.stopPropagation(); setExpandedIds(prev=>({...prev,[id]:!prev[id]})); };
+  useEffect(()=>{
+    const onSync=()=>setJournals(readJournals2());
+    window.addEventListener('dashboard:synced',onSync);
+    return ()=>window.removeEventListener('dashboard:synced',onSync);
+  },[]);
   useEffect(()=>{
     const onKey = e=>{ if(e.key==='Escape'){ if(journalTrade) setJournalTrade(null); else onClose(); } };
     document.addEventListener('keydown',onKey);
@@ -921,6 +1028,9 @@ function CalendarTab({trades, theme}) {
     cells.push({day:d,pnl:byDate[key]??null,key,count:dayTrades.length,dayTrades});
   }
   const navMonth=(dir)=>setViewDate(prev=>{let m=prev.month+dir,y=prev.year;if(m<0){m=11;y--;}if(m>11){m=0;y++;}const next={year:y,month:m};localStorage.setItem('cal_view_date',JSON.stringify(next));return next;});
+  while(cells.length%7!==0) cells.push(null);
+  const weeks=[]; for(let i=0;i<cells.length;i+=7) weeks.push(cells.slice(i,i+7));
+  const monthMax=Math.max(1,...cells.filter(c=>c?.pnl!=null).map(c=>Math.abs(c.pnl)));
   const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   const fmtFull2 = v => { const abs=Math.abs(v); const s='$'+abs.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return v<0?'-'+s:s; };
@@ -981,25 +1091,372 @@ function CalendarTab({trades, theme}) {
       )}
 
       {/* Calendar grid */}
-      <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:1,marginBottom:1,background:C.border}}>
-        {DAYS.map(d=><div key={d} style={{background:C.surface2,padding:'8px 12px',fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',color:C.muted}}>{d}</div>)}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr) 132px',gap:1,marginBottom:1,background:C.border}}>
+        {DAYS.map(d=><div key={d} style={{background:C.surface2,padding:'9px 14px',fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.12em',color:C.muted}}>{d}</div>)}
+        <div style={{background:C.surface2,padding:'9px 14px',fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.12em',color:C.text,textAlign:'right'}}>Week</div>
       </div>
-      <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr)',gap:1,background:C.border}}>
-        {cells.map((cell,i)=>{
-          if(!cell) return <div key={`e-${i}`} className="cal-cell" style={{background:C.bg,minHeight:90}} />;
-          const isWin=cell.pnl!==null&&cell.pnl>BE_THRESHOLD, isLoss=cell.pnl!==null&&cell.pnl<-BE_THRESHOLD;
-          const hasTrades=cell.count>0;
-          return <div key={cell.key} className="cal-cell"
-            onClick={hasTrades?()=>setSelectedDay(cell):undefined}
-            style={{background:theme==='dark'?(isWin?'rgba(93,184,120,0.10)':isLoss?'rgba(224,100,80,0.10)':C.surface):C.surface,minHeight:90,padding:'10px 12px',borderTop:isWin?`3px solid ${C.green}`:isLoss?`3px solid ${C.red}`:'3px solid transparent',cursor:hasTrades?'pointer':'default',transition:'background 0.12s'}}
-            onMouseEnter={hasTrades?e=>{e.currentTarget.style.background=C.surface2;}:undefined}
-            onMouseLeave={hasTrades?e=>{e.currentTarget.style.background=theme==='dark'?(isWin?'rgba(93,184,120,0.10)':isLoss?'rgba(224,100,80,0.10)':C.surface):C.surface;}:undefined}>
-            <div style={{fontSize:12,fontWeight:700,color:isWin?C.green:isLoss?C.red:C.muted,marginBottom:4}}>{cell.day}</div>
-            {cell.pnl!==null&&<div style={{fontSize:16,fontWeight:800,letterSpacing:'-0.01em',color:isWin?C.green:isLoss?C.red:C.muted}}>{fmtSign(cell.pnl)}</div>}
-            {hasTrades&&<div style={{fontSize:10,fontWeight:600,color:C.muted,marginTop:4}}>{cell.count} trade{cell.count!==1?'s':''}</div>}
-          </div>;
+      <div style={{display:'grid',gridTemplateColumns:'repeat(7,1fr) 132px',gap:1,background:C.border}}>
+        {weeks.flatMap((week,wi)=>{
+          const weekPnl=week.reduce((s,c)=>s+((c?.pnl)||0),0);
+          const weekTrades=week.reduce((s,c)=>s+((c?.count)||0),0);
+          const weekHasData=week.some(c=>c?.count>0);
+          const wIsWin=weekPnl>BE_THRESHOLD, wIsLoss=weekPnl<-BE_THRESHOLD;
+          const wkColor=wIsWin?C.green:wIsLoss?C.red:C.muted;
+          const dayCells=week.map((cell,i)=>{
+            if(!cell) return <div key={`e-${wi}-${i}`} style={{background:'rgba(0,0,0,0.25)',minHeight:104}} />;
+            const isWin=cell.pnl!==null&&cell.pnl>BE_THRESHOLD;
+            const isLoss=cell.pnl!==null&&cell.pnl<-BE_THRESHOLD;
+            const hasTrades=cell.count>0;
+            const intensity=hasTrades?Math.min(1,Math.abs(cell.pnl)/monthMax):0;
+            const fillAlpha=0.05+intensity*0.18;
+            const accentAlpha=0.45+intensity*0.45;
+            const textL=70+intensity*8;
+            const accent=isWin?`oklch(${textL}% 0.16 145)`:isLoss?`oklch(${textL}% 0.14 25)`:C.muted;
+            const accentBar=isWin?`oklch(62% 0.18 145 / ${accentAlpha})`:isLoss?`oklch(58% 0.16 25 / ${accentAlpha})`:'transparent';
+            const baseBg=isWin?`oklch(62% 0.18 145 / ${fillAlpha})`:isLoss?`oklch(58% 0.16 25 / ${fillAlpha})`:C.surface;
+            return (
+              <div key={cell.key}
+                onClick={hasTrades?()=>setSelectedDay(cell):undefined}
+                style={{background:baseBg,minHeight:104,padding:'10px 12px 11px',position:'relative',boxShadow:hasTrades?`inset 3px 0 0 ${accentBar}`:'none',cursor:hasTrades?'pointer':'default',transition:'background 0.12s',display:'flex',flexDirection:'column'}}
+                onMouseEnter={hasTrades?e=>{e.currentTarget.style.background=C.surface2;}:undefined}
+                onMouseLeave={hasTrades?e=>{e.currentTarget.style.background=baseBg;}:undefined}>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:6}}>
+                  <span style={{fontSize:11,fontWeight:700,color:C.muted,letterSpacing:'0.04em',fontVariantNumeric:'tabular-nums'}}>{cell.day}</span>
+                  {hasTrades&&<span style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:'0.08em'}}>{cell.count}T</span>}
+                </div>
+                {cell.pnl!==null&&<div style={{fontSize:17,fontWeight:800,letterSpacing:'-0.01em',color:hasTrades?accent:C.muted,fontVariantNumeric:'tabular-nums'}}>{fmtSign(cell.pnl)}</div>}
+                {hasTrades&&<div style={{fontSize:11,fontWeight:600,color:C.muted,marginTop:'auto',letterSpacing:'0.04em'}}>{cell.count} trade{cell.count!==1?'s':''}</div>}
+              </div>
+            );
+          });
+          const weekCell=(
+            <div key={`wk-${wi}`} style={{background:C.surface2,minHeight:104,padding:'10px 14px 11px',display:'flex',flexDirection:'column',justifyContent:'space-between',boxShadow:weekHasData?`inset 0 -2px 0 ${wkColor}55`:'none'}}>
+              <div style={{fontSize:9,fontWeight:700,letterSpacing:'0.14em',color:C.dim,textAlign:'right'}}>WK {wi+1}</div>
+              <div style={{textAlign:'right'}}>
+                <div style={{fontSize:16,fontWeight:800,letterSpacing:'-0.01em',color:wkColor,fontVariantNumeric:'tabular-nums'}}>{weekHasData?fmtSign(weekPnl):'—'}</div>
+                <div style={{fontSize:9,fontWeight:600,color:C.dim,marginTop:3,letterSpacing:'0.08em'}}>{weekHasData?`${weekTrades} TRADE${weekTrades!==1?'S':''}`:'NO ACTIVITY'}</div>
+              </div>
+            </div>
+          );
+          return [...dayCells, weekCell];
         })}
       </div>
+    </div>
+  );
+}
+
+// ── PRE-SESSION CHECKLIST MODAL ────────────────────────────────────────────
+const PS_ITEMS = window.PS_ITEMS = [
+  // Q2 — Per-trade spec
+  { id:'entryTrigger', group:'PER-TRADE SPEC',
+    title:'Ticker + entry trigger written',
+    desc:'Break-and-retest / HTF reclaim / 5m close confirmation — on paper, not in your head.' },
+  { id:'stopLevel', group:null,
+    title:'Stop = 5m structural level ±$0.30–0.50',
+    desc:'Never a 1m candle low/high.' },
+  { id:'contractsCalc', group:null,
+    title:'Contracts = risk ÷ (entry − stop) ÷ 100 ÷ delta',
+    desc:'Size derived from the stop, not picked first.' },
+  { id:'ivChecked', group:null,
+    title:'IV checked before entry',
+    desc:'' },
+  // Q2 — Session frame
+  { id:'window', group:'SESSION FRAME',
+    title:'Entries 9:30–10:44 ET only',
+    desc:'10:45+ is my own confirmed negative expectancy.' },
+  { id:'maxTrades', group:null,
+    title:'Max 2 trades · one entry per thesis · no re-entries',
+    desc:'' },
+  { id:'sessionEnds', group:null,
+    title:'Session ends at 2 trades OR −$800 OR window close',
+    desc:'First condition wins.' },
+  { id:'riskTier', group:null,
+    title:'Risk tier: B $400 / A+ $800 · hard session stop $800',
+    desc:'' },
+  // Q2 — Filters
+  { id:'filters', group:'FILTERS',
+    title:'No FOMC/CPI · Friday = 3DTE only · TSLA and MU benched',
+    desc:'Latency/feed compromised = immediate close.' },
+  // Q2 — Exit plan
+  { id:'exitScale', group:'EXIT PLAN — WRITTEN BEFORE, NOT IMPROVISED',
+    title:'TP2 chop → scale 70–80%',
+    desc:'Two-confirmation candle above ATH to hold a runner.' },
+  { id:'zeroDte', group:null,
+    title:'0DTE: scale 50%+ before 10am on open profit · hard time stop 10:15',
+    desc:'' },
+  { id:'confirmation', group:null,
+    title:'"Confirmation or impatience?" before every entry',
+    desc:'' },
+];
+
+const PS_SCORE_LABELS = ['','Terrible','Poor','Neutral','Good','Excellent'];
+const PS_SCORE_COLORS = ['','rgb(224,100,80)','rgb(220,130,60)','rgb(160,150,80)','rgb(100,180,120)','rgb(93,184,120)'];
+
+// ── Pre-Open Gate — six sequential gates, dwell-armed, red = stand down ────
+const GATE_IDS = ['q1','q2','tells','prep','frame'];
+
+function PreSessionModal({ date, onClose, onConfirm }) {
+  const C = window.C;
+  const [idx, setIdx] = React.useState(0);
+  const [phase, setPhase] = React.useState('gate'); // 'gate' | 'cleared' | 'standdown'
+  const [rec, setRec] = React.useState({ date });
+  const [reason, setReason] = React.useState('');
+  const [armed, setArmed] = React.useState(false);
+  const [fillPct, setFillPct] = React.useState(0);
+
+  const dateStr = (() => {
+    try { return new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}); }
+    catch { return date; }
+  })();
+
+  // Dwell: 2.1s line fill, then unlock the answer area. Resets each gate.
+  React.useEffect(() => {
+    if (phase !== 'gate') return;
+    setArmed(false); setFillPct(0);
+    const raf = requestAnimationFrame(() => setFillPct(100));
+    const t = setTimeout(() => setArmed(true), 2150);
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+  }, [idx, phase]);
+
+  const persist = (outcome, finalRec) => {
+    const entry = { ...finalRec, date, ts: new Date().toISOString(), outcome };
+    onConfirm(entry);
+  };
+
+  const goNext = (patch) => {
+    const nextRec = { ...rec, ...patch };
+    setRec(nextRec);
+    if (idx + 1 >= GATE_IDS.length) { persist('cleared', nextRec); setPhase('cleared'); }
+    else setIdx(idx + 1);
+  };
+
+  const standDown = (key, reasonText, patch) => {
+    const nextRec = { ...rec, ...patch };
+    setRec(nextRec);
+    setReason(reasonText);
+    persist('skip', nextRec);
+    setPhase('standdown');
+  };
+
+  // ── styles ────────────────────────────────────────────────────────────
+  const overlay = {position:'fixed',inset:0,background:'rgba(0,0,0,0.86)',zIndex:3000,
+    display:'flex',alignItems:'center',justifyContent:'center',padding:16};
+  const modal = {background:C.surface,border:`1px solid ${C.border}`,borderRadius:14,
+    width:'100%',maxWidth:480,minHeight:480,maxHeight:'92vh',display:'flex',flexDirection:'column',
+    overflow:'hidden',padding:'26px 26px 22px',position:'relative'};
+  const mono = {fontFamily:"'JetBrains Mono','SF Mono',ui-monospace,Menlo,monospace"};
+  const eyebrow = {...mono,fontSize:11,letterSpacing:'0.22em',textTransform:'uppercase',color:C.dim};
+  const qStyle = {fontSize:21,fontWeight:600,letterSpacing:'-0.01em',lineHeight:1.32,marginBottom:8,color:C.text};
+  const qsub = {fontSize:13,color:C.muted,marginBottom:4,lineHeight:1.5};
+  const dwellWrap = {height:2,background:C.surface2,borderRadius:2,margin:'22px 0 18px',overflow:'hidden'};
+  const dwellFill = {display:'block',height:'100%',width:fillPct+'%',background:C.accent,transition:'width 2.1s linear'};
+
+  const optBtn = (color) => ({
+    fontSize:14.5,fontWeight:500,textAlign:'left',border:`1px solid ${C.border}`,
+    background:C.surface2,color:color||C.text,borderRadius:10,padding:'14px 16px',
+    cursor: armed ? 'pointer' : 'not-allowed',opacity: armed ? 1 : 0.35,
+    transition:'.15s',lineHeight:1.35,fontFamily:'inherit',width:'100%',
+    pointerEvents: armed ? 'auto' : 'none',
+  });
+  const optSmall = {display:'block',color:C.dim,fontSize:11.5,fontWeight:400,marginTop:3,...mono};
+
+  const closeX = (
+    <button onClick={onClose} style={{position:'absolute',top:14,right:16,background:'none',border:'none',color:C.dim,fontSize:16,cursor:'pointer',padding:4,lineHeight:1}}>✕</button>
+  );
+
+  const dots = (
+    <div style={{display:'flex',gap:7,justifyContent:'center',paddingTop:18}}>
+      {GATE_IDS.map((g,i)=>(
+        <span key={g} style={{
+          width:6,height:6,borderRadius:'50%',
+          background: i<idx ? C.accent : i===idx ? C.text : C.surface2,
+          border:`1px solid ${i<idx ? C.accent : i===idx ? C.text : C.border}`,
+        }} />
+      ))}
+    </div>
+  );
+
+  const shell = (eyebrowText, inner) => (
+    <>
+      {closeX}
+      <div style={eyebrow}>{eyebrowText}</div>
+      <div style={{flex:1,display:'flex',flexDirection:'column',justifyContent:'center',padding:'26px 0'}}>{inner}</div>
+      {dots}
+    </>
+  );
+
+  // ── Generic choice gate (q1, q2, tells) ─────────────────────────────
+  function GateChoice({ eyebrowText, q, sub, goLabel, goSub, redLabel, redSub, redReason }) {
+    return shell(eyebrowText, <>
+      <div style={qStyle}>{q}</div>
+      {sub && <div style={qsub}>{sub}</div>}
+      <div style={dwellWrap}><span style={dwellFill} /></div>
+      <div style={{display:'flex',flexDirection:'column',gap:11,opacity: armed?1:0,transition:'opacity .4s',pointerEvents: armed?'auto':'none'}}>
+        <button onClick={()=>goNext({[GATE_IDS[idx]]:'ok'})} style={optBtn(C.text)}
+          onMouseEnter={e=>armed&&(e.currentTarget.style.borderColor=C.green)}
+          onMouseLeave={e=>e.currentTarget.style.borderColor=C.border}>
+          {goLabel}<small style={optSmall}>{goSub}</small>
+        </button>
+        <button onClick={()=>standDown(GATE_IDS[idx], redReason, {[GATE_IDS[idx]]:'red'})} style={optBtn(C.red)}
+          onMouseEnter={e=>armed&&(e.currentTarget.style.borderColor=C.red)}
+          onMouseLeave={e=>e.currentTarget.style.borderColor=C.border}>
+          {redLabel}<small style={optSmall}>{redSub}</small>
+        </button>
+      </div>
+    </>);
+  }
+
+  const GateQ1 = () => GateChoice({
+    eyebrowText:'Gate 01 · State',
+    q:'Did life pull my focus today — am I coming in drained, not steady?',
+    sub:'Not how the day felt. Whether you arrive at the screen with a full battery or an empty one.',
+    goLabel:'Steady', goSub:'Arrived with focus to spare',
+    redLabel:'Drained', redSub:'Running on empty after the day',
+    redReason:'State — drained, not steady',
+  });
+  const GateQ2 = () => GateChoice({
+    eyebrowText:'Gate 02 · State',
+    q:'Am I here to trade the setup — or to fill the night?',
+    sub:'The honest one. If a green number would "make me feel better," that’s the answer.',
+    goLabel:'The setup', goSub:'Here because a setup is here',
+    redLabel:'To fill the night', redSub:'Here to not feel something',
+    redReason:'State — here to fill the night',
+  });
+
+  const GateTells = () => GateChoice({
+    eyebrowText:'Gate 03 · Tells',
+    q:'Is this firing in you right now?',
+    sub:'A charge or urgency in the chest to chase back my entire P&L.',
+    goLabel:'No.', goSub:'One day at a time.',
+    redLabel:'Yes.', redSub:'I want to chase back my losses',
+    redReason:'Tells — urge to chase P&L',
+  });
+
+  function GatePrep() {
+    const [t, setT] = React.useState(''); const [dir, setDir] = React.useState(''); const [risk, setRisk] = React.useState('');
+    const filled = t && dir && risk;
+    const inp = {width:'100%',background:C.bg,border:`1px solid ${C.border}`,color:C.text,borderRadius:10,
+      padding:'13px 15px',fontFamily:'inherit',...mono,fontSize:14,outline:'none',boxSizing:'border-box'};
+    const flab = {...mono,fontSize:10.5,letterSpacing:'0.12em',textTransform:'uppercase',color:C.dim,margin:'0 0 5px 2px'};
+    return shell('Gate 04 · Prep', <>
+      <div style={qStyle}>Write Top Watch setup 1. Slowly.</div>
+      <div style={qsub}>If you can’t fill this calmly, that’s the test failing — not a formality.</div>
+      <div style={dwellWrap}><span style={dwellFill} /></div>
+      <div style={{opacity: armed?1:0,transition:'opacity .4s',pointerEvents: armed?'auto':'none'}}>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:14}}>
+          <div style={{gridColumn:'1/3'}}><div style={flab}>Ticker + trigger</div>
+            <input style={inp} value={t} onChange={e=>setT(e.target.value)} placeholder="MRVL · HTF reclaim, 5m close" /></div>
+          <div><div style={flab}>Market direction</div>
+            <input style={inp} value={dir} onChange={e=>setDir(e.target.value)} placeholder="Bullish / Bearish / Neutral" /></div>
+          <div><div style={flab}>Expected risk</div>
+            <input style={inp} value={risk} onChange={e=>setRisk(e.target.value)} placeholder="B $300 / A+ $600" /></div>
+        </div>
+        <button onClick={()=>filled&&goNext({prep:'ok',specs:{t,dir,risk}})} style={{...optBtn(C.text),marginBottom:11,opacity: armed&&filled?1:0.35,cursor: armed&&filled?'pointer':'not-allowed',pointerEvents: armed&&filled?'auto':'none'}}>
+          Specs written — hand stayed still<small style={optSmall}>No urge to click before the levels were drawn</small>
+        </button>
+        <button onClick={()=>standDown('prep','Prep — hand wanted to click first',{prep:'red'})} style={optBtn(C.red)}>
+          My hand wanted to click first<small style={optSmall}>Urgency beat the prep</small>
+        </button>
+      </div>
+    </>);
+  }
+
+  function GateFrame() {
+    const rows = [
+      ['Max trades','2'],
+      ['Hard stop','−$800'],
+      ['Close','10:44 ET'],
+      ['Size','B $300 · A+ $600 only if pre-planned during prep'],
+      ['Every entry','Must have 5m Price Action confirmation'],
+      ['Re-entry','One max, then ticker closed'],
+      ['Executions','Any compromised executions cut trade 2 risk in half OR end the session immediately'],
+    ];
+    return shell('Gate 05 · Frame', <>
+      <div style={qStyle}>Bound by these tonight?</div>
+      <div style={qsub}>Not decisions. Bindings, set now while you’re clear.</div>
+      <div style={{background:C.surface2,border:`1px solid ${C.border}`,borderRadius:12,padding:'6px 18px',margin:'18px 0 6px'}}>
+        {rows.map(([k,v],i)=>(
+          <div key={k} style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:14,padding:'12px 0',
+            borderBottom: i<rows.length-1?`1px solid ${C.border}`:'none',fontSize:14,color:C.text}}>
+            <span style={{flexShrink:0}}>{k}</span><span style={{...mono,color:C.muted,fontSize:12.5,textAlign:'right'}}>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div style={dwellWrap}><span style={dwellFill} /></div>
+      <div style={{opacity: armed?1:0,transition:'opacity .4s',pointerEvents: armed?'auto':'none'}}>
+        <button onClick={()=>goNext({frame:'ok'})} style={{
+          width:'100%',fontFamily:'inherit',fontWeight:600,fontSize:15,border:'none',borderRadius:12,
+          padding:16,cursor:'pointer',background:C.accent,color:'#06140E',
+        }}>Bound — clear me to trade</button>
+      </div>
+    </>);
+  }
+
+  // ── Terminal screens ─────────────────────────────────────────────────
+  const streak = (() => {
+    try {
+      const logs = JSON.parse(localStorage.getItem('presession_logs')||'[]').filter(l=>l.outcome);
+      const cleared = logs.filter(l=>l.outcome==='cleared').length;
+      const skips = logs.filter(l=>l.outcome==='skip').length;
+      return `${cleared} cleared · ${skips} logged skips`;
+    } catch { return ''; }
+  })();
+
+  function TermCleared() {
+    return (
+      <>
+        {closeX}
+        <div style={eyebrow}>Cleared</div>
+        <div style={{flex:1,display:'flex',flexDirection:'column',justifyContent:'center',textAlign:'center'}}>
+          <h1 style={{fontSize:36,fontWeight:600,letterSpacing:'-0.02em',marginBottom:14,color:C.green}}>Cleared.</h1>
+          <p style={{fontSize:15,color:C.muted,maxWidth:380,margin:'0 auto 8px'}}>All five gates green. Trade the plan, count to two, close on time.</p>
+          <div style={{background:C.surface2,border:`1px solid ${C.border}`,borderRadius:12,padding:'16px 18px',textAlign:'left',margin:'22px 0',fontSize:13.5,color:C.muted}}>
+            <div style={{...mono,fontSize:10.5,letterSpacing:'0.14em',textTransform:'uppercase',color:C.green,marginBottom:9}}>Runner-hold · pull this up in-position</div>
+            Hold through chop <b style={{color:C.text,fontWeight:600}}>only if all three</b>: 5m structure intact · spread inside threshold · trend thesis live.
+            {' '}<b style={{color:C.text,fontWeight:600}}>Any one fails → scale it.</b> By rule, not by comfort.
+          </div>
+          <p style={{...mono,fontSize:12.5,color:C.dim,maxWidth:380,margin:'0 auto'}}>Win or lose, clean is the only target. The green takes care of itself.</p>
+          <div style={{...mono,fontSize:11,color:C.dim,marginTop:26}}>{streak}</div>
+          <button onClick={onClose} style={{marginTop:22,background:'transparent',border:`1px solid ${C.border}`,color:C.text,borderRadius:10,padding:'10px 20px',fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>Done</button>
+        </div>
+      </>
+    );
+  }
+
+  function TermStanddown() {
+    return (
+      <>
+        {closeX}
+        <div style={eyebrow}>Stand down</div>
+        <div style={{flex:1,display:'flex',flexDirection:'column',justifyContent:'center',textAlign:'center'}}>
+          <h1 style={{fontSize:36,fontWeight:600,letterSpacing:'-0.02em',marginBottom:14,color:C.red}}>Stand down.</h1>
+          <div style={{...mono,fontSize:12.5,color:C.red,background:'rgba(224,100,80,0.07)',border:'1px solid rgba(224,100,80,0.25)',borderRadius:9,padding:'11px 13px',margin:'18px auto',maxWidth:380}}>
+            Red gate — {reason}
+          </div>
+          <p style={{fontSize:15,color:C.muted,maxWidth:380,margin:'0 auto 8px'}}>Tonight is a logged skip. The skip <b style={{color:C.text,fontWeight:600}}>is</b> the rep — same weight as a clean trade. This is the system working, not failing.</p>
+          <p style={{fontSize:15,color:C.muted,maxWidth:380,margin:'0 auto 8px'}}>Close the laptop. The setup will be there tomorrow night. The state you’d trade it in tonight won’t come back as profit.</p>
+          <div style={{...mono,fontSize:11,color:C.dim,marginTop:26}}>{streak}</div>
+          <button onClick={onClose} style={{marginTop:22,background:'transparent',border:`1px solid ${C.border}`,color:C.text,borderRadius:10,padding:'10px 20px',fontSize:13,cursor:'pointer',fontFamily:'inherit'}}>Done</button>
+        </div>
+      </>
+    );
+  }
+
+  let body;
+  if (phase === 'cleared') body = <TermCleared />;
+  else if (phase === 'standdown') body = <TermStanddown />;
+  else {
+    const g = GATE_IDS[idx];
+    if (g === 'q1') body = <GateQ1 />;
+    else if (g === 'q2') body = <GateQ2 />;
+    else if (g === 'tells') body = <GateTells />;
+    else if (g === 'prep') body = <GatePrep />;
+    else if (g === 'frame') body = <GateFrame />;
+  }
+
+  return (
+    <div style={overlay} onClick={e=>{ if(e.target===e.currentTarget && phase!=='gate') onClose(); }}>
+      <div style={modal}>{body}</div>
     </div>
   );
 }
@@ -1103,10 +1560,100 @@ function IbkrHelpModal({onClose}) {
   );
 }
 
+// ── IBKR Trade Confirmation XML parser ────────────────────────────────────
+// Parses a Flex Query Trade Confirmation XML response into the same trade
+// array format that aggregateIBKR() produces from CSV.
+function aggregateIBKRXml(xmlText) {
+  let doc;
+  try {
+    doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  } catch { return []; }
+  if (doc.querySelector('parsererror')) return [];
+
+  const confirms = Array.from(doc.querySelectorAll('TradeConfirm'));
+  if (!confirms.length) return [];
+
+  // Group executions by IBKR symbol string (same key as the CSV parser uses)
+  const bySymbol = {};
+  for (const tc of confirms) {
+    const sym = tc.getAttribute('symbol'); if (!sym) continue;
+    (bySymbol[sym] = bySymbol[sym] || []).push(tc);
+  }
+
+  const trades = [];
+  for (const [sym, confs] of Object.entries(bySymbol)) {
+    confs.sort((a, b) =>
+      (a.getAttribute('tradeDatetime') || '').localeCompare(b.getAttribute('tradeDatetime') || ''));
+
+    const first      = confs[0];
+    const underlying = first.getAttribute('underlyingSymbol') || sym.split(/\s+/)[0];
+    const assetClass = first.getAttribute('assetCategory') || '';
+    const putCall    = first.getAttribute('putCall')  || '';
+    const strike     = first.getAttribute('strike')   || '';
+    const expiry     = first.getAttribute('expiry')   || ''; // YYYY-MM-DD
+
+    let runQty=0, runCash=0, openDate=null, openDT=null, openTime=null;
+    let side=null, openDir=0;
+    let openQty=0, openVal=0, closeQty=0, closeVal=0, totalFees=0, legs=[];
+
+    for (const tc of confs) {
+      const buySell  = tc.getAttribute('buySell') || '';
+      const rawQty   = Math.abs(parseFloat(tc.getAttribute('quantity')   || '0'));
+      const qty      = buySell === 'BUY' ? rawQty : -rawQty;
+      const price    = parseFloat(tc.getAttribute('price')      || '0');
+      const comm     = parseFloat(tc.getAttribute('commission') || '0'); // negative
+      const tax      = parseFloat(tc.getAttribute('tax')        || '0'); // negative
+      const amount   = parseFloat(tc.getAttribute('amount')     || '0'); // proceeds
+      const netCash  = amount + comm + tax;
+      const rawDT    = tc.getAttribute('tradeDatetime') || ''; // "YYYY-MM-DD;HH:MM:SS"
+      const tDate    = tc.getAttribute('tradeDate') || rawDT.slice(0,10);
+
+      if (runQty === 0 && qty !== 0) {
+        openDate = tDate.replace(/-/g, '');
+        openDT   = rawDT;
+        openDir  = Math.sign(qty);
+        const tp = rawDT.split(';')[1] || rawDT.split('T')[1] || '';
+        openTime = tp.slice(0, 8);
+        if (assetClass === 'OPT') {
+          const isBuy = qty > 0, isCall = putCall === 'C';
+          side = (isBuy && isCall) || (!isBuy && !isCall) ? 'long' : 'short';
+        } else { side = qty > 0 ? 'long' : 'short'; }
+      }
+
+      const tp2 = rawDT.split(';')[1] || rawDT.split('T')[1] || '';
+      legs.push({ time: tp2.slice(0,8), qty: Math.abs(qty),
+        buySell: qty > 0 ? 'BUY' : 'SELL', price,
+        fees: +Math.abs(comm + tax).toFixed(2) });
+
+      totalFees += Math.abs(comm) + Math.abs(tax);
+      if (Math.sign(qty) === openDir) { openQty += Math.abs(qty); openVal += price * Math.abs(qty); }
+      else                             { closeQty += Math.abs(qty); closeVal += price * Math.abs(qty); }
+      runQty += qty; runCash += netCash;
+
+      if (Math.abs(runQty) < 0.001 && openDate) {
+        const d          = openDate.replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+        const entryPrice = openQty  ? +(openVal  / openQty ).toFixed(4) : 0;
+        const exitPrice  = closeQty ? +(closeVal / closeQty).toFixed(4) : 0;
+        const exShort    = expiry ? expiry.slice(2).replace(/-/g,'') : '';
+        const desc       = assetClass === 'OPT' ? `${underlying} ${putCall} ${strike} (${exShort})` : sym;
+        const id         = `${d}-${sym}-${(openDT||'').replace(/[^0-9]/g,'')}`;
+        trades.push({ id, date:d, openTime:openTime||'', symbol:underlying, desc, side,
+          qty:openQty, entryPrice, exitPrice, fees:+totalFees.toFixed(2),
+          pnl:+runCash.toFixed(2), stopLoss:null, legs:[...legs] });
+        runCash=0; openDate=null; openDT=null; openTime=null; side=null; openDir=0;
+        openQty=0; openVal=0; closeQty=0; closeVal=0; totalFees=0; legs=[];
+      }
+    }
+  }
+  return trades.sort((a,b) => a.date.localeCompare(b.date) || a.openTime.localeCompare(b.openTime));
+}
+
 // ── UPLOAD MODAL ───────────────────────────────────────────────────────────
 function UploadModal({onClose, onLoad}) {
   const [preview, setPreview] = useState(null);
   const [filename, setFilename] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [syncErr, setSyncErr] = useState('');
   const fileRef = useRef(null);
 
   const processFile = (file) => {
@@ -1121,6 +1668,26 @@ function UploadModal({onClose, onLoad}) {
 
   const handleDrop = (e) => { e.preventDefault(); if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); };
   const handleFile = (e) => { if(e.target.files[0]) processFile(e.target.files[0]); };
+
+  const handleAutoSync = async () => {
+    setSyncing(true); setSyncErr('');
+    try {
+      const res  = await fetch(`${API_BASE}/ibkr-sync`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      let trades;
+      if (data.xml) {
+        trades = aggregateIBKRXml(data.xml);
+        setFilename('IBKR Auto-sync (Trade Confirmation)');
+      } else if (data.csv) {
+        trades = aggregateIBKR(data.csv);
+        setFilename('IBKR Auto-sync (Activity Statement)');
+      } else { throw new Error('No data returned from IBKR'); }
+      if (!trades.length) throw new Error('No trades found in the response. Check your Flex Query date range.');
+      setPreview(trades);
+    } catch(e) { setSyncErr(e.message); }
+    finally { setSyncing(false); }
+  };
 
   const loadTrades = () => {
     if (!preview) return;
@@ -1148,13 +1715,29 @@ function UploadModal({onClose, onLoad}) {
         </div>
         <div style={{padding:20,overflowY:'auto'}}>
           {!preview ? (
-            <div onDrop={handleDrop} onDragOver={e=>e.preventDefault()}
-              style={{border:`2px dashed ${C.border}`,borderRadius:3,padding:40,textAlign:'center',cursor:'pointer',color:C.muted}}
-              onClick={()=>fileRef.current?.click()}>
-              <div style={{fontSize:13,marginBottom:8}}>Drop your IBKR Activity Statement here</div>
-              <div style={{fontSize:11,marginBottom:16}}>Supports CSV, HTML, XML formats</div>
-              <button style={{background:C.surface2,border:`1px solid ${C.border}`,color:C.text,padding:'7px 16px',borderRadius:3,cursor:'pointer',fontSize:12,fontFamily:'Barlow'}}>Browse file</button>
-              <input ref={fileRef} type="file" accept=".csv,.html,.xml,.txt" style={{display:'none'}} onChange={handleFile} />
+            <div>
+              {/* ── Auto-sync row ─────────────────────────────────── */}
+              <div style={{background:C.surface2,border:`1px solid ${C.border}`,borderRadius:3,padding:'14px 16px',marginBottom:12,display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}>
+                <div>
+                  <div style={{fontSize:12,fontWeight:700,color:C.text,marginBottom:2}}>Auto-sync from IBKR</div>
+                  <div style={{fontSize:11,color:C.muted}}>Pulls today's trades via Flex Query — no CSV needed</div>
+                </div>
+                <button onClick={e=>{e.stopPropagation();handleAutoSync();}}
+                  disabled={syncing}
+                  style={{background:C.accent,border:'none',color:C.surface,padding:'7px 16px',borderRadius:3,cursor:syncing?'wait':'pointer',fontSize:12,fontWeight:700,fontFamily:'Barlow',whiteSpace:'nowrap',opacity:syncing?0.7:1,flexShrink:0}}>
+                  {syncing ? '⏳ Fetching…' : '⟳ Auto-sync'}
+                </button>
+              </div>
+              {syncErr && <div style={{fontSize:11,color:C.red,marginBottom:10,padding:'8px 12px',background:'rgba(224,100,80,0.08)',borderRadius:3,border:`1px solid rgba(224,100,80,0.25)`}}>{syncErr}</div>}
+              {/* ── Manual upload drop zone ───────────────────────── */}
+              <div onDrop={handleDrop} onDragOver={e=>e.preventDefault()}
+                style={{border:`2px dashed ${C.border}`,borderRadius:3,padding:'28px 40px',textAlign:'center',cursor:'pointer',color:C.muted}}
+                onClick={()=>fileRef.current?.click()}>
+                <div style={{fontSize:13,marginBottom:8}}>Or drop your IBKR Activity Statement here</div>
+                <div style={{fontSize:11,marginBottom:16}}>Supports CSV, HTML, XML formats</div>
+                <button style={{background:C.surface2,border:`1px solid ${C.border}`,color:C.text,padding:'7px 16px',borderRadius:3,cursor:'pointer',fontSize:12,fontFamily:'Barlow'}}>Browse file</button>
+                <input ref={fileRef} type="file" accept=".csv,.html,.xml,.txt" style={{display:'none'}} onChange={handleFile} />
+              </div>
             </div>
           ) : (
             <div>
@@ -1474,6 +2057,35 @@ function App() {
   const [trades, setTrades] = useState(()=>loadTrades());
   const [showUpload, setShowUpload] = useState(false);
   const [showIbkrHelp, setShowIbkrHelp] = useState(false);
+  const [showPresession, setShowPresession] = useState(false);
+
+  // Allow SessionLogTab's "Run today's checklist" button to open the modal
+  useEffect(() => {
+    const open = () => setShowPresession(true);
+    window.addEventListener('dashboard:openPresession', open);
+    return () => window.removeEventListener('dashboard:openPresession', open);
+  }, []);
+
+  // Auto-open pre-session checklist at 9:30 PM SGT (= 9:30 AM ET market open)
+  // Fires once per day; skipped if already completed today.
+  useEffect(() => {
+    const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const alreadyDone = () => {
+      try {
+        const logs = JSON.parse(localStorage.getItem('presession_logs')||'[]');
+        return logs.some(l => l.date === todayStr());
+      } catch { return false; }
+    };
+    const check = () => {
+      const now = new Date();
+      // 21:30 local time = 9:30 PM SGT = 9:30 AM ET (EDT)
+      if (now.getHours() === 21 && now.getMinutes() === 30) {
+        if (!alreadyDone()) setShowPresession(true);
+      }
+    };
+    const timer = setInterval(check, 30000);
+    return () => clearInterval(timer);
+  }, []);
   const [lastImport, setLastImport] = useState(()=>localStorage.getItem('last_import')?+localStorage.getItem('last_import'):null);
   const [toast, setToast] = useState(null);
   const [syncing, setSyncing] = useState(false);
@@ -1498,17 +2110,19 @@ function App() {
     (async()=>{
       setSyncing(true);
       try {
-        const res = await fetch(`${API_BASE}/data`, {signal:AbortSignal.timeout(3000)});
+        const _ctl = new AbortController(); setTimeout(()=>_ctl.abort(), 3000);
+        const res = await fetch(`${API_BASE}/data`, {signal:_ctl.signal});
         if (res.ok) {
           const data = await res.json();
           if (Object.keys(data).length>0) {
             SYNC_KEYS.forEach(k=>{if(data[k]!==undefined)_lsSet(k,data[k]);});
+            window.dispatchEvent(new Event('dashboard:synced'));
           }
           setLiveStatus('live');
         } else { setLiveStatus('offline'); }
       } catch { setLiveStatus('offline'); }
       setSyncing(false);
-      // Reload trades in case server had newer data
+      // Reload trades + journals in case server had newer data
       setTrades(loadTrades());
     })();
   },[]);
@@ -1543,6 +2157,7 @@ function App() {
     ['calendar','PnL Calendar'],
     ['calc','Position Sizing'],
     ['session','Session Log'],
+    ['phase2','Chapter 2 | Vanity Tracker'],
   ];
 
   const tabStyle = (t) => ({
@@ -1558,36 +2173,15 @@ function App() {
   );
 
   // ── Shared brand logo ────────────────────────────────────────────────────
-  const BrandLogo = () => {
-    const dk = theme==='dark';
-    const clrMuted = dk?C.muted:C.text, clrGreen=dk?'rgb(93,184,120)':C.text;
-    const clrCyan  = dk?'#5ABCCC':C.text, clrRed=dk?'rgb(224,100,80)':C.text;
-    const clrLine  = dk?'rgba(90,188,204,0.4)':C.text;
-    return (
-      <div style={{display:'flex',alignItems:'center',flexShrink:0,gap:0}}>
-        <div style={{display:'flex',flexDirection:'column',lineHeight:1.05,userSelect:'none'}}>
-          <span style={{fontSize:11,fontWeight:900,color:C.text,letterSpacing:'0.06em',fontFamily:'Barlow'}}>TRADE</span>
-          <span style={{fontSize:11,fontWeight:900,color:C.text,letterSpacing:'0.06em',fontFamily:'Barlow'}}>RESPONSIBLY</span>
-        </div>
-        <svg width="80" height="32" viewBox="0 0 80 32" fill="none" style={{marginLeft:7,opacity:dk?1:0.75}}>
-          <line x1="0" y1="18" x2="80" y2="18" stroke={clrLine} strokeWidth="0.8"/>
-          <line x1="8"   y1="20" x2="8"   y2="29" stroke={clrMuted} strokeWidth="0.8" strokeOpacity="0.55"/>
-          <rect x="5.5"  y="21"  width="5" height="5"  stroke={clrMuted} strokeWidth="0.8" fill="none" strokeOpacity="0.55"/>
-          <line x1="19"  y1="17" x2="19"  y2="28" stroke={clrGreen} strokeWidth="0.85" strokeOpacity="0.7"/>
-          <rect x="16.5" y="18"  width="5" height="7"  stroke={clrGreen} strokeWidth="0.85" fill="none" strokeOpacity="0.7"/>
-          <line x1="30"  y1="12" x2="30"  y2="26" stroke={clrGreen} strokeWidth="0.9"/>
-          <rect x="27.5" y="14"  width="5" height="10" stroke={clrGreen} strokeWidth="0.85" fill={clrGreen}/>
-          <line x1="41"  y1="7"  x2="41"  y2="23" stroke={clrCyan} strokeWidth="1"/>
-          <rect x="38"   y="9"   width="6" height="12" stroke={clrCyan} strokeWidth="1" fill={clrCyan}/>
-          <line x1="52"  y1="12" x2="52"  y2="29" stroke={clrRed} strokeWidth="1"/>
-          <rect x="49.5" y="15"  width="5" height="11" stroke={clrRed} strokeWidth="0.85" fill={clrRed}/>
-          <line x1="63"  y1="20" x2="63"  y2="31" stroke={clrRed} strokeWidth="0.85" strokeOpacity="0.65"/>
-          <rect x="60.5" y="21"  width="5" height="7"  stroke={clrRed} strokeWidth="0.85" fill="none" strokeOpacity="0.65"/>
-          <path d="M76 28 L76.8 30 L78 28 L76.8 26 Z M76 28 L74 28.6 L76 29.2 L78 28.6 Z" fill={clrMuted} transform="scale(0.85) translate(12,5)"/>
-        </svg>
+  const BrandLogo = () => (
+    <div style={{display:'flex',alignItems:'center',flexShrink:0,gap:9}}>
+      <img src="trade-grounded-mark.png" alt="" style={{height:26,flexShrink:0,userSelect:'none'}} />
+      <div style={{display:'flex',flexDirection:'column',lineHeight:1.05,userSelect:'none'}}>
+        <span style={{fontSize:11,fontWeight:900,color:C.text,letterSpacing:'0.06em',fontFamily:'Barlow'}}>TRADE</span>
+        <span style={{fontSize:11,fontWeight:900,color:C.text,letterSpacing:'0.06em',fontFamily:'Barlow'}}>GROUNDED</span>
       </div>
-    );
-  };
+    </div>
+  );
 
   // ── Live status dot ───────────────────────────────────────────────────────
   const LiveDot = () => (
@@ -1643,6 +2237,13 @@ function App() {
               style={{background:'none',border:`1px solid ${C.border}`,borderRadius:'50%',color:C.muted,width:28,height:28,fontSize:13,fontWeight:700,cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
               i
             </button>
+            {tab==='home' && (
+              <button onClick={()=>{localStorage.removeItem('home_gs_layout');window.location.reload();}}
+                title="Reset widget layout to default"
+                style={{background:'none',border:`1px solid ${C.border}`,borderRadius:3,color:C.muted,padding:'5px 12px',fontSize:12,fontWeight:600,cursor:'pointer',fontFamily:'Barlow'}}>
+                ↺ Reset layout
+              </button>
+            )}
             <button onClick={()=>setShowUpload(true)}
               style={{background:C.accent,border:'none',color:theme==='dark'?C.surface:'#fff',padding:'5px 14px',borderRadius:3,fontSize:12,fontWeight:700,cursor:'pointer',fontFamily:'Barlow'}}>
               ↑ Upload IBKR
@@ -1774,10 +2375,24 @@ function App() {
         {tab==='calendar' && <CalendarTab trades={trades} theme={theme} />}
         {tab==='calc'     && <CalcTab />}
         {tab==='session'  && <SessionLogTab autoOpen={sessionAutoOpen} onAutoOpenDone={()=>setSessionAutoOpen(false)} />}
+        {tab==='phase2'   && <Phase2Tab />}
       </div>
 
       {showUpload && <UploadModal onClose={()=>setShowUpload(false)} onLoad={t=>{const ts=Date.now();setTrades(t);setLastImport(ts);setToast({msg:`${t.length} trades loaded`,type:'success'});}} />}
       {showIbkrHelp && <IbkrHelpModal onClose={()=>setShowIbkrHelp(false)} />}
+      {showPresession && <PreSessionModal
+        date={(() => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })()}
+        onClose={()=>setShowPresession(false)}
+        onConfirm={entry=>{
+          try {
+            const logs = JSON.parse(localStorage.getItem('presession_logs')||'[]');
+            const filtered = logs.filter(l=>l.date!==entry.date);
+            localStorage.setItem('presession_logs', JSON.stringify([...filtered, entry]));
+            window.dispatchEvent(new CustomEvent('presession:saved'));
+            setToast({msg:'Pre-session checklist saved ✓', type:'success'});
+          } catch {}
+        }}
+      />}
       {toast && <Toast msg={toast.msg} type={toast.type} onDone={()=>setToast(null)} />}
 
       <TweaksPanel>
